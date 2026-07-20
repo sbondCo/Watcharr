@@ -6,6 +6,7 @@
 	import Poster from "@/lib/poster/Poster.svelte";
 	import PosterList from "@/lib/poster/PosterList.svelte";
 	import Spinner from "@/lib/Spinner.svelte";
+	import UpNext from "@/lib/UpNext.svelte";
 	import { req } from "@/lib/util/api";
 	import infScroll from "@/lib/util/infScroll";
 	import paginatedLoader from "@/lib/util/paginatedLoader.svelte";
@@ -94,6 +95,8 @@
 	totalResults={dataLoader.state.totalResults}
 	hiddenResults={dataLoader.state.hiddenResults}
 ></RefinePageTitle>
+
+<UpNext />
 
 <PosterList>
 	{#if dataLoader.state.data?.length > 0}
