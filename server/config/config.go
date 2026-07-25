@@ -77,6 +77,11 @@ type ServerConfig struct {
 	// Optional: Provide your own TMDB Read Access Token.
 	// If provided, this will be used instead of the API Key for authentication.
 	TMDB_READ_ACCESS_TOKEN string `json:",omitempty"`
+	// Optional: Language for TMDB metadata (titles, overviews, posters).
+	// ISO 639-1, optionally with a region (e.g. "fr-FR"). Defaults to "en-US".
+	// Note: changing this affects newly-fetched content; already-stored content
+	// keeps its previous language until refreshed.
+	TMDB_LANG string `json:",omitempty"`
 
 	// Optional: Point to Plex install to enable plex features.
 	PLEX_HOST string `json:",omitempty"`
@@ -122,6 +127,7 @@ func (c *ServerConfig) GetSafe() ServerConfig {
 		USE_EMBY:                 c.USE_EMBY,
 		TMDB_KEY:                 c.TMDB_KEY,
 		TMDB_READ_ACCESS_TOKEN:   c.TMDB_READ_ACCESS_TOKEN,
+		TMDB_LANG:                c.TMDB_LANG,
 		PLEX_HOST:                c.PLEX_HOST,
 		PLEX_MACHINE_ID:          c.PLEX_MACHINE_ID,
 		DEBUG:                    c.DEBUG,
@@ -157,6 +163,8 @@ func (c *ServerConfig) Get(s string) (ServerConfigGetByName, error) {
 		return ServerConfigGetByName{Value: c.TMDB_KEY}, nil
 	case "TMDB_READ_ACCESS_TOKEN":
 		return ServerConfigGetByName{Value: c.TMDB_READ_ACCESS_TOKEN}, nil
+	case "TMDB_LANG":
+		return ServerConfigGetByName{Value: c.TMDB_LANG}, nil
 	case "PLEX_HOST":
 		return ServerConfigGetByName{Value: c.PLEX_HOST}, nil
 	case "PLEX_MACHINE_ID":
@@ -185,6 +193,8 @@ func (c *ServerConfig) UpdateConfig(k string, v any) error {
 		c.TMDB_KEY = v.(string)
 	} else if k == "TMDB_READ_ACCESS_TOKEN" {
 		c.TMDB_READ_ACCESS_TOKEN = v.(string)
+	} else if k == "TMDB_LANG" {
+		c.TMDB_LANG = v.(string)
 	} else if k == "DEBUG" {
 		c.DEBUG = v.(bool)
 		logging.Level(c.DEBUG)
@@ -317,6 +327,7 @@ func generateConfig() (*ServerConfig, error) {
 		JWT_SECRET: key,
 		// Other defaults..
 		DEFAULT_COUNTRY: "US",
+		TMDB_LANG:       "en-US",
 		SIGNUP_ENABLED:  true,
 	}
 	barej, err := json.MarshalIndent(cfg, "", "\t")
