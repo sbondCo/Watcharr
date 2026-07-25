@@ -70,7 +70,11 @@ func (t *TMDB) apiRequest(ep string, p map[string]string) ([]byte, error) {
 	if t.ReadAccessToken == "" {
 		params.Add("api_key", t.GetKey())
 	}
-	params.Add("language", t.GetLang())
+	// Use the configured language unless the caller overrides it per-request
+	// (e.g. the English fallback fetch passes its own "language").
+	if _, ok := p["language"]; !ok {
+		params.Add("language", t.GetLang())
+	}
 	for k, v := range p {
 		params.Add(k, v)
 	}
