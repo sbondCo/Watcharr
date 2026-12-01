@@ -140,7 +140,8 @@
 						border-radius 400ms ease-in-out;
 
 					&:hover,
-					&:focus-visible {
+					&:focus-visible,
+					&.active {
 						background-color: $text-color;
 						color: $bg-color;
 						border-radius: 5px;
@@ -168,7 +169,7 @@
 					}
 				}
 
-				span {
+				span.menu-note {
 					margin-top: 8px;
 					font-size: 11px;
 					color: $text-color-accent;

@@ -81,7 +81,7 @@
 			{/each}
 		</div>
 	{:else}
-		<span style="margin-top: 0;">You have no tags yet!</span>
+		<span class="menu-note" style="margin-top: 0;">You have no tags yet!</span>
 	{/if}
 </Menu>
 

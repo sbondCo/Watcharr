@@ -101,7 +101,7 @@
 	{#if proxyUserLogoutShown}
 		<ProxyUserLogoutModal onClose={() => (proxyUserLogoutShown = false)} />
 	{/if}
-	<span>
+	<span class="menu-note">
 		<button
 			class="menu-footer"
 			onclick={() => {

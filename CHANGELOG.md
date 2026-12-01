@@ -9,6 +9,8 @@ These changes are awaiting release:
 - GetWatchedPage: Return `hiddenResults` property (added to PaginationResponse) so frontend can display the number of hidden items because of active filters.
 - Created `dismissable` attachment so we can easily support dismissing menus (initially used on our nav/page menus).
   - Clicking anywhere but the menu (ie into the page), pressing ESC, scrolling or navigating counts as a dismiss (our menus now have this support, clicking elsewhere and pressing ESC being new features).
+- Filters: `Thoughts` filter (has or not thoughts/review).
+- Filters: `Rated` filter (has or not a rating).
 
 ## Changed
 
@@ -33,6 +35,10 @@ These changes are awaiting release:
 - (app)/+layout.svelte: Remove media queries that never did anything.
 - Media Pages: Removed `position: relative;` from `.content` styles.
 - Sort: Make sort modes strictly typed (ts enum).
+- Menu: Make global `span` style restricted to `span.menu-note`.
+- Created `SwitchTri` component, a 3 way switch similar to our current 2 way switch (Checkbox).
+- FilterMenu: Use `store.hasActiveFilters` instead of using own duplicate check.
+- rehydrateStore: Move filter restore to its own function and add try/catch.
 
 # [4.4.0] - 2026-11-18T17:07:00Z
 
