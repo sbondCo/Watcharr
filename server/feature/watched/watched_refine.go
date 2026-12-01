@@ -78,6 +78,32 @@ func refineFilterStatus(
 	}
 }
 
+// Applies meta 'Thoughts' filter.
+func refineFilterThoughts(db *gorm.DB, b *bool) {
+	if b == nil {
+		return
+	}
+	v := *b
+	if v {
+		db.Where("watcheds.thoughts IS NOT NULL AND watcheds.thoughts != ''")
+		return
+	}
+	db.Where("watcheds.thoughts IS NULL OR watcheds.thoughts = ''")
+}
+
+// Applies meta 'Rated' filter.
+func refineFilterRated(db *gorm.DB, b *bool) {
+	if b == nil {
+		return
+	}
+	v := *b
+	if v {
+		db.Where("watcheds.rating IS NOT NULL AND watcheds.rating != 0")
+		return
+	}
+	db.Where("watcheds.rating IS NULL OR watcheds.rating = 0")
+}
+
 // Applies sorts to list.
 // Takes in userId of user who owns the list we are sorting, since some sorts
 // may require it for subqueries (eg LastFinished).
@@ -162,6 +188,8 @@ func watchedRefineFilter(
 		// Apply filters
 		refineFilterType(db, wr.FilterType)
 		refineFilterStatus(db, wr.FilterStatus, userSettings)
+		refineFilterThoughts(db, wr.FilterThoughts)
+		refineFilterRated(db, wr.FilterRated)
 		return db
 	}
 }

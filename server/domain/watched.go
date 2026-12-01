@@ -44,6 +44,10 @@ type WatchedGetPageRequest struct {
 	// Filtering options.
 	FilterType   []util.SupportedMedia  `form:"type" collection_format:"csv"`
 	FilterStatus []entity.WatchedStatus `form:"status" collection_format:"csv"`
+	// Has thoughts.
+	FilterThoughts *bool `form:"thoughts"`
+	// Has a rating.
+	FilterRated *bool `form:"rated"`
 }
 
 type WatchedGetPageExtraProps struct {

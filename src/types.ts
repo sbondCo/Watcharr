@@ -632,6 +632,10 @@ export interface ImportedList {
 export interface Filters {
 	type: string[];
 	status: string[];
+	meta: {
+		thoughts?: boolean;
+		rated?: boolean;
+	};
 }
 
 export enum Sorts {

@@ -54,7 +54,7 @@ interface Store {
 const _store: Store = $state({
 	notifications: [],
 	activeSort: defaultSort,
-	activeFilters: { type: [], status: [] },
+	activeFilters: { type: [], status: [], meta: {} },
 	appTheme: "system",
 	sortAndFiltersForQueryParams: {},
 	importedList: undefined,
@@ -83,6 +83,19 @@ const updateSortAndFiltersForQueryParams = () => {
 			const s = store.activeFilters?.status?.join(",");
 			if (s) {
 				qp["status"] = s;
+			}
+			// TriSwitch filters need explicit `false` check as to not count
+			// `undefined` (unset).
+			const meta = store.activeFilters.meta;
+			if (meta.thoughts) {
+				qp["thoughts"] = "1";
+			} else if (meta.thoughts === false) {
+				qp["thoughts"] = "0";
+			}
+			if (meta.rated) {
+				qp["rated"] = "1";
+			} else if (meta.rated === false) {
+				qp["rated"] = "0";
 			}
 		}
 		_store.sortAndFiltersForQueryParams = qp;
@@ -122,7 +135,8 @@ export const store = {
 		return (
 			this.activeFilters &&
 			(this.activeFilters.status?.length > 0 ||
-				this.activeFilters.type?.length > 0)
+				this.activeFilters.type?.length > 0 ||
+				Object.keys(this.activeFilters.meta).length > 0)
 		);
 	},
 	set activeFilters(v) {
@@ -236,7 +250,7 @@ export const clearAllStores = () => {
 };
 
 export const clearActiveFilters = () => {
-	store.activeFilters = { type: [], status: [] };
+	store.activeFilters = { type: [], status: [], meta: {} };
 };
 
 if (browser) {
@@ -262,14 +276,7 @@ function rehydrateStore() {
 		);
 	}
 	// Restore activeFilters
-	const filters = localStorage.getItem("activeFilterReal");
-	if (filters) {
-		_store.activeFilters = JSON.parse(filters);
-		console.debug(
-			"rehydrateStore: Restored activeFilters:",
-			$state.snapshot(store.activeFilters),
-		);
-	}
+	rehydrateStoreActiveFilters();
 	// After restoring activeSort and activeFilter, set
 	// an initial value for our related query param state.
 	updateSortAndFiltersForQueryParams();
@@ -301,4 +308,45 @@ function rehydrateStore() {
 		);
 	}
 	console.info("rehydrateStore: Done.");
+}
+
+function rehydrateStoreActiveFilters() {
+	try {
+		const filters = localStorage.getItem("activeFilterReal");
+		console.debug("rehydrateStoreActiveFilters: Read localStorage:", filters);
+		if (!filters) {
+			return;
+		}
+		const restored: unknown = JSON.parse(filters);
+		console.debug("rehydrateStoreActiveFilters: Parsed:", restored);
+		if (!restored || typeof restored != "object") {
+			return;
+		}
+		// Restore type filter
+		if (
+			"type" in restored &&
+			Array.isArray(restored.type) &&
+			restored.type.length > 0
+		) {
+			store.activeFilters.type = restored.type;
+		}
+		// Restore status filter
+		if (
+			"status" in restored &&
+			Array.isArray(restored.status) &&
+			restored.status.length > 0
+		) {
+			store.activeFilters.status = restored.status;
+		}
+		// Restore meta filters
+		if (
+			"meta" in restored &&
+			restored.meta &&
+			typeof restored.meta === "object"
+		) {
+			store.activeFilters.meta = restored.meta;
+		}
+	} catch (err) {
+		console.error("rehydrateStoreActiveFilters: Failed!", err);
+	}
 }

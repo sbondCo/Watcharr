@@ -26,7 +26,9 @@
 			{/each}
 		</div>
 	{:else}
-		<span style="margin-top: 0;">You are not following anyone.</span>
+		<span class="menu-note" style="margin-top: 0;">
+			You are not following anyone.
+		</span>
 	{/if}
 </Menu>
 
