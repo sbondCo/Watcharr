@@ -105,7 +105,7 @@
 		border-radius: 10px;
 		background-color: $bg-color;
 		list-style: none;
-		z-index: 50;
+		z-index: 1000;
 
 		// The lil arrow, adjust its pos under each specific menu.
 		&:not(:has(> .arrow)):before,
