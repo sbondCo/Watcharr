@@ -178,6 +178,24 @@ func refineSortPinned(db *gorm.DB) {
 	})
 }
 
+// GORM SCOPE. Applies Tag filter.
+//
+// This isn't included in the `watchedRefineFilter` scope because the queries
+// need control over where a COUNT is ran for the MaximumResults.
+//
+// **IMPORTANT NOTE**: tagID must be verified for ownership outside this func!
+func watchedRefineFilterTag(tagID uint) func(db *gorm.DB) *gorm.DB {
+	return func(db *gorm.DB) *gorm.DB {
+		if tagID == 0 {
+			return db
+		}
+		return db.Where(`EXISTS (
+			SELECT 1 FROM watched_tags wt
+			WHERE wt.watched_id = watcheds.id AND wt.tag_id = ?
+		)`, tagID)
+	}
+}
+
 // list data.
 // gorm scope for applying filters to watched
 func watchedRefineFilter(

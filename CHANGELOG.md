@@ -11,6 +11,7 @@ These changes are awaiting release:
   - Clicking anywhere but the menu (ie into the page), pressing ESC, scrolling or navigating counts as a dismiss (our menus now have this support, clicking elsewhere and pressing ESC being new features).
 - Filters: `Thoughts` filter (has or not thoughts/review).
 - Filters: `Rated` filter (has or not a rating).
+- (API) GetPublicWatched: Support filtering for tag.
 
 ## Changed
 
@@ -18,11 +19,14 @@ These changes are awaiting release:
 - ExtraDetails: Redesigned extra details for posters so each element is a chip. They now take up less room over the poster (compared to previous big box design) so there's less obstruction of art.
 - ExtraDetails: Don't show year on date details when it is the current year.
 - DetailedMenu: `Status & Rating` are now two separate `Status` and `Rating` toggles (If you used the removed dual option, you need to manually re-enable the `Rating` detail if you want it).
+- (BREAKING FOR API CONSUMERS) Folded `/tag/:id/watched` into the main `/watched` endpoint, exposed with the query parameter `tag`. If you use the API directly and were using the tag endpoint for getting its watched entries, move to using the main watched endpoint. Moving to the main watched endpoint allows us to get rid of hacky logic for loading the correct entries, it's also easier to use.
+- (BREAKING FOR API CONSUMERS) `/tag/:id` no longer returns any watched data, it now simply returns tag details.
 
 ## Fixed
 
 - HorizontalList: Align items to left instead of adding space between. Ex: Fixes awkward space between when there are only 2 cast members. (thanks to [@Kiddo4993] for patching!)
 - Icon: Correct "filter" color and "sort" size.
+- GetWatchedList: Add missing return after writing error message (fixing invalid response when GetWatchedPage failed).
 
 ## Maintenance
 

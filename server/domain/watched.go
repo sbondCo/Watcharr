@@ -48,6 +48,8 @@ type WatchedGetPageRequest struct {
 	FilterThoughts *bool `form:"thoughts"`
 	// Has a rating.
 	FilterRated *bool `form:"rated"`
+	// Is in this tag id.
+	Tag uint `form:"tag"`
 }
 
 type WatchedGetPageExtraProps struct {

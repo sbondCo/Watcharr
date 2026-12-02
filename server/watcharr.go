@@ -238,7 +238,14 @@ func main() {
 	userServicesService := services.NewService(db)
 	userManageService := user.NewManageService(db)
 	gameService := game.NewService(db, &br.Cfg.TWITCH)
-	watchedService := watched.NewService(db, contentService, gameService, userService)
+	tagService := tag.NewService(db)
+	watchedService := watched.NewService(
+		db,
+		contentService,
+		gameService,
+		userService,
+		tagService,
+	)
 	watchedSeasonService := season.NewService(
 		db,
 		watchedService,
@@ -279,7 +286,6 @@ func main() {
 	featureService := feature.NewService(cfg)
 	profileService := profile.NewService(db)
 	followService := follow.NewService(db)
-	tagService := tag.NewService(db, watchedService)
 	searchService := search.NewService(db, br.Cfg, tmdbService, watchedService)
 	discoverService := discover.NewService(db, br.Cfg, tmdbService)
 	importService := imprt.NewService(

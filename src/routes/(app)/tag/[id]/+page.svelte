@@ -34,6 +34,7 @@
 		[x: string]: unknown;
 	} = $derived({
 		page: dataLoader.state.page + 1,
+		tag: meta.tagId,
 		...store.sortAndFiltersForQueryParams,
 	});
 
@@ -47,13 +48,10 @@
 			console.warn("load: Missing tag id!");
 			return;
 		}
-		const r = await req.get<PaginationResponse<Media, undefined>>(
-			`/tag/${meta.tagId}/watched`,
-			{
-				params: nextLoadParams,
-				signal,
-			},
-		);
+		const r = await req.get<PaginationResponse<Media, undefined>>("/watched", {
+			params: nextLoadParams,
+			signal,
+		});
 		scroll.dataLoaded();
 		return r;
 	}

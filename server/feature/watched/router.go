@@ -55,6 +55,7 @@ func (r *Router) GetWatchedList(c *gin.Context) {
 		wp, err := r.s.GetWatchedPage(userId, pp, wpr, nil)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: "failed to get page"})
+			return
 		}
 		dto := util.PaginationResponse[domain.Media, util.None]{
 			PaginationParams: wp.PaginationParams,
@@ -103,6 +104,7 @@ func (r *Router) GetPublicWatchedList(c *gin.Context) {
 		PaginationParams: wp.PaginationParams,
 		TotalPages:       wp.TotalPages,
 		TotalResults:     wp.TotalResults,
+		HiddenResults:    wp.HiddenResults,
 		Results:          domain.NewWatchedPublicGetPageResponse(wp.Results),
 	}
 	c.JSON(http.StatusOK, dto)
