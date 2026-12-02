@@ -10,9 +10,9 @@
 	import AboutModal from "./AboutModal.svelte";
 	import { resolve } from "$app/paths";
 
-	interface Props extends Pick<MenuConfig, "trackEl"> {}
+	interface Props extends Pick<MenuConfig, "trackEl" | "offsetPosForScroll"> {}
 
-	let { trackEl }: Props = $props();
+	let { trackEl, offsetPosForScroll }: Props = $props();
 
 	let user = $derived(store.userInfo);
 	let proxyUserLogoutShown = $state(false);
@@ -78,7 +78,7 @@
 	}
 </script>
 
-<Menu width="150px" {trackEl}>
+<Menu width="150px" {trackEl} {offsetPosForScroll}>
 	{#if user?.username}
 		<h5 title={user.username}>Hi {user.username}!</h5>
 	{/if}

@@ -3,14 +3,14 @@
 	import Menu, { type MenuConfig } from "../Menu.svelte";
 	import { resolve } from "$app/paths";
 
-	interface Props extends Pick<MenuConfig, "trackEl"> {
+	interface Props extends Pick<MenuConfig, "trackEl" | "offsetPosForScroll"> {
 		close: () => void;
 	}
 
-	let { close, trackEl }: Props = $props();
+	let { close, trackEl, offsetPosForScroll }: Props = $props();
 </script>
 
-<Menu width="180px" {trackEl}>
+<Menu width="180px" {trackEl} {offsetPosForScroll}>
 	{#if store.follows?.length > 0}
 		<h4 class="norm sm-caps">following</h4>
 		<div class="list">
