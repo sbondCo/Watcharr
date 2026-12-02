@@ -16,6 +16,7 @@
 	import Poster from "@/lib/poster/Poster.svelte";
 	import Error from "@/lib/Error.svelte";
 	import { afterNavigate } from "$app/navigation";
+	import RefinePageTitle from "@/lib/watched/refine/RefinePageTitle.svelte";
 
 	let meta = $derived.by(() => {
 		return {
@@ -166,6 +167,12 @@
 		</div>
 	</div>
 </div>
+
+<RefinePageTitle
+	title="Their List"
+	totalResults={dataLoader.state.totalResults}
+	hiddenResults={dataLoader.state.hiddenResults}
+></RefinePageTitle>
 
 <PosterList>
 	{#if dataLoader.state.data?.length > 0}
