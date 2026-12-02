@@ -2,6 +2,7 @@
 	import Menu, { type MenuConfig } from "@/lib/Menu.svelte";
 	import { store } from "@/store.svelte";
 	import { Sorts } from "@/types";
+	import { sortToReadable } from "./refiners";
 
 	interface Props extends Pick<MenuConfig, "trackEl"> {}
 
@@ -43,37 +44,37 @@
 		class={`plain ${getDirectionClass(Sorts.DateAdded)}`}
 		onclick={() => sortClicked(Sorts.DateAdded)}
 	>
-		Date Added
+		{sortToReadable(Sorts.DateAdded)}
 	</button>
 	<button
 		class={`plain ${getDirectionClass(Sorts.LastChanged)}`}
 		onclick={() => sortClicked(Sorts.LastChanged)}
 	>
-		Last Changed
+		{sortToReadable(Sorts.LastChanged)}
 	</button>
 	<button
 		class={`plain ${getDirectionClass(Sorts.LastFinished)}`}
 		onclick={() => sortClicked(Sorts.LastFinished)}
 	>
-		Last Finished
+		{sortToReadable(Sorts.LastFinished)}
 	</button>
 	<button
 		class={`plain ${getDirectionClass(Sorts.Rating)}`}
 		onclick={() => sortClicked(Sorts.Rating)}
 	>
-		Rating
+		{sortToReadable(Sorts.Rating)}
 	</button>
 	<button
 		class={`plain ${getDirectionClass(Sorts.Alphabetical)}`}
 		onclick={() => sortClicked(Sorts.Alphabetical)}
 	>
-		Alphabetical
+		{sortToReadable(Sorts.Alphabetical)}
 	</button>
 	<button
 		class={`plain ${getDirectionClass(Sorts.DateReleased)}`}
 		onclick={() => sortClicked(Sorts.DateReleased)}
 	>
-		Release Date
+		{sortToReadable(Sorts.DateReleased)}
 	</button>
 </Menu>
 
