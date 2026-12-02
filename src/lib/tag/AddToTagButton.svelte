@@ -5,6 +5,7 @@
 	import TagMenu from "./TagMenu.svelte";
 	import { tagWatched, untagWatched } from "./api";
 	import { onMount } from "svelte";
+	import dismissable from "../attachments/dismissable.svelte";
 
 	interface Props {
 		watchedItem: Watched;
@@ -49,7 +50,7 @@
 	}
 </script>
 
-<div>
+<div {@attach menuOpen && dismissable(() => (menuOpen = false))}>
 	<button
 		onclick={() => (menuOpen = !menuOpen)}
 		use:tooltip={{
