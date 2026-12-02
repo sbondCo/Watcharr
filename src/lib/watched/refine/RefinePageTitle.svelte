@@ -4,11 +4,12 @@
 	import PageRefine from "./PageRefine.svelte";
 
 	interface Props {
+		title: string;
 		totalResults: number;
 		hiddenResults: number;
 	}
 
-	let { totalResults, hiddenResults }: Props = $props();
+	let { title = "List", totalResults, hiddenResults }: Props = $props();
 
 	let countBadge = $derived.by(() => {
 		let str = `${totalResults}`;
@@ -19,7 +20,7 @@
 	});
 </script>
 
-<PageTitle title="Your List" {countBadge}>
+<PageTitle {title} {countBadge}>
 	{#snippet middle()}
 		<ActiveRefiners />
 	{/snippet}

@@ -13,6 +13,7 @@
 	import paginatedLoader, {
 		PaginatedLoaderRunFnAction,
 	} from "@/lib/util/paginatedLoader.svelte";
+	import RefinePageTitle from "@/lib/watched/refine/RefinePageTitle.svelte";
 	import { clearActiveFilters, store } from "@/store.svelte.js";
 	import type { Media, PaginationResponse } from "@/types";
 	import { onDestroy, untrack } from "svelte";
@@ -121,6 +122,12 @@
 			</div>
 		</div>
 	</div>
+
+	<RefinePageTitle
+		title="Tag"
+		totalResults={dataLoader.state.totalResults}
+		hiddenResults={dataLoader.state.hiddenResults}
+	></RefinePageTitle>
 
 	<PosterList>
 		{#if dataLoader.state.data?.length > 0}

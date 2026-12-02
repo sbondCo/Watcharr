@@ -90,6 +90,7 @@
 </span> -->
 
 <RefinePageTitle
+	title="Your List"
 	totalResults={dataLoader.state.totalResults}
 	hiddenResults={dataLoader.state.hiddenResults}
 ></RefinePageTitle>
