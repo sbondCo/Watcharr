@@ -17,6 +17,16 @@
 		 * Color of arrow.
 		 */
 		arrowColor?: string;
+		/**
+		 * Bit of a hack so we can manually say which menus shouldn't take
+		 * scrollY into account when proposing the `pos`, this is so, for
+		 * example, the nav that has `position: sticky` can disable the window
+		 * scrollY offset on its menus since the positioning won't work with it.
+		 *
+		 * By default set to `true` since most elements we will need to do the
+		 * offset.
+		 */
+		offsetPosForScroll?: boolean;
 	}
 
 	let {
@@ -24,6 +34,7 @@
 		width = "125px",
 		trackEl,
 		arrowColor = "unset",
+		offsetPosForScroll = true,
 	}: Props = $props();
 
 	let menuEl: HTMLDivElement | undefined = $state();
@@ -39,8 +50,11 @@
 		let menuRect = menuEl.getBoundingClientRect();
 		const newRect = DOMRect.fromRect(menuRect);
 
-		console.log(trackElBRect);
-		const proposedY = trackElBRect.bottom + 10;
+		// console.log(trackElBRect, window.scrollY);
+		let proposedY = trackElBRect.bottom + 10;
+		if (offsetPosForScroll) {
+			proposedY += window.scrollY;
+		}
 		newRect.y = proposedY;
 
 		const mw = (menuRect?.width || 0) / 2;

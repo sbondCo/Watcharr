@@ -7,7 +7,10 @@
 	import DeleteTagModal from "./DeleteTagModal.svelte";
 	import Menu, { type MenuConfig } from "../Menu.svelte";
 
-	interface Props extends Pick<MenuConfig, "trackEl" | "arrowColor"> {
+	interface Props extends Pick<
+		MenuConfig,
+		"trackEl" | "arrowColor" | "offsetPosForScroll"
+	> {
 		titleText?: string | undefined;
 		onTagClick?: (tag: TagT, remove: boolean) => void | undefined;
 		selectedTags?: TagT[] | undefined;
@@ -26,6 +29,7 @@
 		showManageBtn = false,
 		trackEl,
 		arrowColor,
+		offsetPosForScroll,
 	}: Props = $props();
 
 	let allTags = $derived(store.tags);
@@ -40,7 +44,7 @@
 	}
 </script>
 
-<Menu width="200px" {trackEl} {arrowColor}>
+<Menu width="200px" {trackEl} {arrowColor} {offsetPosForScroll}>
 	<div class="title">
 		<h4 class="norm sm-caps">{titleText ? titleText : "my tags"}</h4>
 		{#if showManageBtn}

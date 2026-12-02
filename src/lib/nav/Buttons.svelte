@@ -42,7 +42,7 @@
 				<Icon i="eye" />
 			</button>
 			{#if detailedMenuShown}
-				<DetailedMenu trackEl={detailedMenuBtn} />
+				<DetailedMenu trackEl={detailedMenuBtn} offsetPosForScroll={false} />
 			{/if}
 		</div>
 	{/if}
@@ -67,6 +67,7 @@
 				}}
 				showManageBtn={true}
 				trackEl={tagMenuBtn}
+				offsetPosForScroll={false}
 			/>
 		{/if}
 	</div>
@@ -105,6 +106,7 @@
 			<FollowingMenu
 				close={() => (followingMenuShown = false)}
 				trackEl={followingMenuBtn}
+				offsetPosForScroll={false}
 			/>
 		{/if}
 	</div>
@@ -119,7 +121,7 @@
 			bind:this={faceMenuBtn}>:)</button
 		>
 		{#if faceMenuShown}
-			<FaceMenu trackEl={faceMenuBtn} />
+			<FaceMenu trackEl={faceMenuBtn} offsetPosForScroll={false} />
 		{/if}
 	</div>
 </div>

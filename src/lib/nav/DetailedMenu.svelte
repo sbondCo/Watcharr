@@ -3,9 +3,9 @@
 	import type { WLDetailedViewOption } from "@/types";
 	import Menu, { type MenuConfig } from "../Menu.svelte";
 
-	interface Props extends Pick<MenuConfig, "trackEl"> {}
+	interface Props extends Pick<MenuConfig, "trackEl" | "offsetPosForScroll"> {}
 
-	let { trackEl }: Props = $props();
+	let { trackEl, offsetPosForScroll }: Props = $props();
 
 	function detailClicked(d: WLDetailedViewOption) {
 		if (store.wlDetailedView.includes(d)) {
@@ -17,7 +17,7 @@
 	}
 </script>
 
-<Menu width="200px" {trackEl}>
+<Menu width="200px" {trackEl} {offsetPosForScroll}>
 	<h4 class="norm sm-caps">Shown Details</h4>
 	<button
 		class={`plain ${store.wlDetailedView?.includes("statusRating") ? "on" : ""}`}
