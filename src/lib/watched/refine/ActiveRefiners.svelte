@@ -2,11 +2,12 @@
 	import Chip from "@/lib/generic/Chip.svelte";
 	import Icon from "@/lib/Icon.svelte";
 	import { store } from "@/store.svelte";
+	import { sortToReadable } from "./refiners";
 </script>
 
 <div class="list">
 	{#if store.activeSort && store.activeSort[0]}
-		<Chip body={store.activeSort[0]}>
+		<Chip body={sortToReadable(store.activeSort[0])}>
 			{#snippet icon()}
 				<Icon
 					i="arrow"
