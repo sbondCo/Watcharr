@@ -6,7 +6,6 @@ import (
 
 	"github.com/sbondCo/Watcharr/database/entity"
 	"github.com/sbondCo/Watcharr/domain"
-	"github.com/sbondCo/Watcharr/util"
 	"gorm.io/gorm"
 )
 
@@ -20,19 +19,13 @@ var (
 	ErrNotExist = errors.New("tag does not exist")
 )
 
-type WatchedProvider interface {
-	GetWatchedPage(userId uint, pp util.PaginationParams, wr domain.WatchedGetPageRequest, extraProps *domain.WatchedGetPageExtraProps) (util.PaginationResponse[entity.Watched, util.None], error)
-}
-
 type Service struct {
-	db              *gorm.DB
-	watchedProvider WatchedProvider
+	db *gorm.DB
 }
 
-func NewService(db *gorm.DB, watchedProvider WatchedProvider) *Service {
+func NewService(db *gorm.DB) *Service {
 	return &Service{
 		db,
-		watchedProvider,
 	}
 }
 
@@ -46,13 +39,17 @@ func (s *Service) GetTags(userId uint) ([]entity.Tag, error) {
 	return *tags, nil
 }
 
+// Get tag by user_id and tag_id.
+// Importantly: Errors `ErrNotExist` if tag is not found.
+//
+// This func can be used for verifying ownership of a tag (userID owns tagID),
+// so it shouldn't have uneccesary joins, etc, just keep this a simple query.
+// IF we need more, make another func.
 func (s *Service) GetTag(userId uint, tagId uint) (entity.Tag, error) {
 	tag := new(entity.Tag)
 	res := s.db.
 		Model(&entity.Tag{}).
 		Where("id = ? AND user_id = ?", tagId, userId).
-		Preload("Watched").
-		Preload("Watched.Content").
 		Find(&tag)
 	if res.Error != nil {
 		slog.Error("getTag: Failed getting tag from database",
@@ -65,60 +62,6 @@ func (s *Service) GetTag(userId uint, tagId uint) (entity.Tag, error) {
 		return entity.Tag{}, ErrNotExist
 	}
 	return *tag, nil
-}
-
-func (s *Service) GetTagPage(
-	userId uint,
-	tagId uint,
-	pp util.PaginationParams,
-	wr domain.WatchedGetPageRequest,
-) (util.PaginationResponse[entity.Watched, util.None], error) {
-	slog.Debug("GetTagPage: A page was requested.",
-		"user_id", userId,
-		"tagId", tagId,
-		"pagination_params", pp,
-		"wr", wr)
-
-	// Attempt to get the tag, verifying it exists and the user own it.
-	_, err := s.GetTag(userId, tagId)
-	if err != nil {
-		return util.PaginationResponse[entity.Watched, util.None]{}, err
-	}
-
-	// Get all watched ids for this tag.
-	// This isn't great, but it has to be done, since we can't eliminate
-	// any for sort/filters here.
-	wids := new([]int)
-	res := s.db.
-		Table("watched_tags").
-		Select("watched_id").
-		Where("tag_id = ?", tagId).
-		Find(&wids)
-	if res.Error != nil {
-		slog.Error("GetTagPage: Getting watched ids failed!", "error", err)
-		return util.PaginationResponse[entity.Watched, util.None]{}, err
-	}
-	if len(*wids) <= 0 {
-		slog.Debug("GetTagPage: The requested tag has no watched items!")
-		return util.PaginationResponse[entity.Watched, util.None]{}, nil
-	}
-
-	// Now get a watched page, passing in our fetched watched ids
-	// so that only our watched items in this tag are retrieved.
-	wp, err := s.watchedProvider.GetWatchedPage(
-		userId,
-		pp,
-		wr,
-		&domain.WatchedGetPageExtraProps{
-			WatchedIds: *wids,
-		},
-	)
-	if err != nil {
-		slog.Error("GetTagPage: Getting watcheds failed!", "error", err)
-		return util.PaginationResponse[entity.Watched, util.None]{}, err
-	}
-
-	return wp, nil
 }
 
 // This method should only be used when we don't have the tagId

@@ -27,11 +27,16 @@ type UserProvider interface {
 	UserGetSettings(userId uint) (entity.UserSettings, error)
 }
 
+type TagProvider interface {
+	GetTag(userId uint, tagId uint) (entity.Tag, error)
+}
+
 type Service struct {
 	db           *gorm.DB
 	cp           ContentProvider
 	gameProvider GameProvider
 	userProvider UserProvider
+	tagProvider  TagProvider
 }
 
 func NewService(
@@ -39,12 +44,14 @@ func NewService(
 	cp ContentProvider,
 	gameProvider GameProvider,
 	userProvider UserProvider,
+	tagProvider TagProvider,
 ) *Service {
 	return &Service{
 		db,
 		cp,
 		gameProvider,
 		userProvider,
+		tagProvider,
 	}
 }
 
@@ -88,6 +95,14 @@ func (s *Service) GetWatchedPage(
 		return *pRes, errors.New("failed to get user settings")
 	}
 
+	if wr.Tag != 0 {
+		// Verify tag ownership by attempting retrieval with users id
+		_, err = s.tagProvider.GetTag(userId, wr.Tag)
+		if err != nil {
+			return *pRes, err
+		}
+	}
+
 	watched := new([]entity.Watched)
 	res := s.db.
 		Model(&entity.Watched{}).
@@ -107,6 +122,7 @@ func (s *Service) GetWatchedPage(
 	}
 
 	res = res.
+		Scopes(watchedRefineFilterTag(wr.Tag)).
 		Count(&pRes.MaximumResults).
 		Joins("Content").
 		Joins("Game").
@@ -165,12 +181,23 @@ func (s *Service) getPublicWatched(
 		return util.PaginationResponse[entity.Watched, util.None]{}, errors.New("this watched list is private")
 	}
 
+	if wr.Tag != 0 {
+		// Verify tag ownership by attempting retrieval with users id
+		// ONLY after verify user is public
+		_, err := s.tagProvider.GetTag(userId, wr.Tag)
+		if err != nil {
+			return util.PaginationResponse[entity.Watched, util.None]{}, err
+		}
+	}
+
 	// Now we know the user is public, return their list
 	watched := new([]entity.Watched)
 	pRes := &util.PaginationResponse[entity.Watched, util.None]{}
 	res = s.db.
 		Model(&entity.Watched{}).
 		Where(&entity.Watched{UserID: userId}).
+		Scopes(watchedRefineFilterTag(wr.Tag)).
+		Count(&pRes.MaximumResults).
 		Joins("Content").
 		Joins("Game").
 		Preload("Game.Poster").
