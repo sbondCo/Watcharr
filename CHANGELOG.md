@@ -23,6 +23,7 @@ These changes are awaiting release:
 - (BREAKING FOR API CONSUMERS) Folded `/tag/:id/watched` into the main `/watched` endpoint, exposed with the query parameter `tag`. If you use the API directly and were using the tag endpoint for getting its watched entries, move to using the main watched endpoint. Moving to the main watched endpoint allows us to get rid of hacky logic for loading the correct entries, it's also easier to use.
 - (BREAKING FOR API CONSUMERS) `/tag/:id` no longer returns any watched data, it now simply returns tag details.
 - ExtraDetails: Lower font size from 14px to 12px (should still be readable, but now more can fit in one row).
+- ExtraDetails: Allow being shown on any page (removed restriction to only main list and search pages). Nav button is always visible now too.
 
 ## Fixed
 

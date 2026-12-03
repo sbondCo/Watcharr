@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { page } from "$app/state";
 	import tooltip from "../actions/tooltip";
 	import dismissable from "../attachments/dismissable.svelte";
 	import Icon from "../Icon.svelte";
@@ -21,31 +20,28 @@
 </script>
 
 <div class="ctr">
-	<!-- EXTRA DETAILS (only supported for some pages) -->
-	{#if page.url?.pathname === "/" || page.url?.pathname.startsWith("/search")}
-		<div
-			{@attach detailedMenuShown &&
-				dismissable(() => (detailedMenuShown = false))}
+	<div
+		{@attach detailedMenuShown &&
+			dismissable(() => (detailedMenuShown = false))}
+	>
+		<button
+			class="plain other detailedView"
+			onclick={() => {
+				detailedMenuShown = !detailedMenuShown;
+			}}
+			use:tooltip={{
+				text: "Detailed View",
+				pos: "bot",
+				condition: !detailedMenuShown,
+			}}
+			bind:this={detailedMenuBtn}
 		>
-			<button
-				class="plain other detailedView"
-				onclick={() => {
-					detailedMenuShown = !detailedMenuShown;
-				}}
-				use:tooltip={{
-					text: "Detailed View",
-					pos: "bot",
-					condition: !detailedMenuShown,
-				}}
-				bind:this={detailedMenuBtn}
-			>
-				<Icon i="eye" />
-			</button>
-			{#if detailedMenuShown}
-				<DetailedMenu trackEl={detailedMenuBtn} offsetPosForScroll={false} />
-			{/if}
-		</div>
-	{/if}
+			<Icon i="eye" />
+		</button>
+		{#if detailedMenuShown}
+			<DetailedMenu trackEl={detailedMenuBtn} offsetPosForScroll={false} />
+		{/if}
+	</div>
 
 	<!-- TAGS -->
 	<div {@attach tagMenuShown && dismissable(() => (tagMenuShown = false))}>
