@@ -49,6 +49,18 @@
 	>
 		Date Modified
 	</button>
+	<button
+		class={`plain ${store.wlDetailedView?.includes("mediaReleaseDate") ? "on" : ""}`}
+		onclick={() => detailClicked("mediaReleaseDate")}
+	>
+		Media Release
+	</button>
+	<button
+		class={`plain ${store.wlDetailedView?.includes("mediaRating") ? "on" : ""}`}
+		onclick={() => detailClicked("mediaRating")}
+	>
+		Media Rating
+	</button>
 </Menu>
 
 <style lang="scss">

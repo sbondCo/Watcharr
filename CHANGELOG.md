@@ -12,6 +12,7 @@ These changes are awaiting release:
 - Filters: `Thoughts` filter (has or not thoughts/review).
 - Filters: `Rated` filter (has or not a rating).
 - (API) GetPublicWatched: Support filtering for tag.
+- ExtraDetails: Added media release date and rating details.
 
 ## Changed
 
@@ -21,6 +22,7 @@ These changes are awaiting release:
 - DetailedMenu: `Status & Rating` are now two separate `Status` and `Rating` toggles (If you used the removed dual option, you need to manually re-enable the `Rating` detail if you want it).
 - (BREAKING FOR API CONSUMERS) Folded `/tag/:id/watched` into the main `/watched` endpoint, exposed with the query parameter `tag`. If you use the API directly and were using the tag endpoint for getting its watched entries, move to using the main watched endpoint. Moving to the main watched endpoint allows us to get rid of hacky logic for loading the correct entries, it's also easier to use.
 - (BREAKING FOR API CONSUMERS) `/tag/:id` no longer returns any watched data, it now simply returns tag details.
+- ExtraDetails: Lower font size from 14px to 12px (should still be readable, but now more can fit in one row).
 
 ## Fixed
 

@@ -18,6 +18,7 @@
 		dateAdded,
 		dateModified,
 		lastWatched,
+		media,
 	}: PosterExtraDetails = $props();
 
 	let isUsingThumbs = $derived(
@@ -101,6 +102,21 @@
 					<i><Icon i={watchedStatuses[status]} wh={15} /></i>
 				{/if}
 			</span>
+		{/if}{#if media.releaseDate && store.wlDetailedView.includes("mediaReleaseDate")}
+			<span title="media release date">
+				<i><Icon i="film" wh={15} /></i>
+				<span>
+					{formatDate(Date.parse(media.releaseDate))}
+				</span>
+			</span>
+		{/if}{#if media.rating && store.wlDetailedView.includes("mediaRating")}
+			<span title="media rating">
+				<i style:color="gold"><Icon i="star" /></i>
+				<span>
+					{Math.round(media.rating > 10 ? media.rating : media.rating * 10) /
+						10}
+				</span>
+			</span>
 		{/if}
 	</div>
 {/if}
@@ -116,7 +132,7 @@
 		flex-wrap: wrap;
 		gap: 5px;
 		row-gap: 3px;
-		font-size: 14px;
+		font-size: 12px;
 		width: 160px;
 		color: white;
 		transition: opacity 100ms ease-out;

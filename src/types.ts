@@ -67,7 +67,14 @@ export type Icon =
 export type Theme = "light" | "dark" | "system";
 
 export type WLDetailedViewOption =
-	"statusRating" | "status" | "lastWatched" | "dateAdded" | "dateModified";
+	| "statusRating"
+	| "status"
+	| "lastWatched"
+	| "dateAdded"
+	| "dateModified"
+	// media* ones are from the media data (eg from TMDB).
+	| "mediaReleaseDate"
+	| "mediaRating";
 
 export enum UserType {
 	Watcharr = 0,
