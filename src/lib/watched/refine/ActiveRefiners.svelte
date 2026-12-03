@@ -3,6 +3,13 @@
 	import Icon from "@/lib/Icon.svelte";
 	import { store } from "@/store.svelte";
 	import { sortToReadable } from "./refiners";
+
+	function triStateColor(b: boolean) {
+		if (b) {
+			return "success";
+		}
+		return "error";
+	}
 </script>
 
 <div class="list">
@@ -22,6 +29,10 @@
 		<Icon i="add" wh="16" />
 	{/snippet}
 
+	{#snippet filterIconNeg()}
+		<Icon i="minus" wh="16" />
+	{/snippet}
+
 	{#if store.activeFilters.type}
 		{#each store.activeFilters.type as t (t)}
 			<Chip body={t === "tv" ? "show" : t} bg="success" icon={filterIcon} />
@@ -29,6 +40,23 @@
 		{#each store.activeFilters.status as s (s)}
 			<Chip body={s} bg="success" icon={filterIcon} />
 		{/each}
+	{/if}
+
+	{#if store.activeFilters.meta}
+		{#if store.activeFilters.meta.thoughts != undefined}
+			<Chip
+				body="thoughts"
+				bg={triStateColor(store.activeFilters.meta.thoughts)}
+				icon={store.activeFilters.meta.thoughts ? filterIcon : filterIconNeg}
+			/>
+		{/if}
+		{#if store.activeFilters.meta.rated != undefined}
+			<Chip
+				body="rated"
+				bg={triStateColor(store.activeFilters.meta.rated)}
+				icon={store.activeFilters.meta.rated ? filterIcon : filterIconNeg}
+			/>
+		{/if}
 	{/if}
 </div>
 
@@ -38,5 +66,6 @@
 		flex-flow: row;
 		flex-wrap: wrap;
 		gap: 5px;
+		text-transform: capitalize;
 	}
 </style>
