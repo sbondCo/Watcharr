@@ -13,6 +13,11 @@ These changes are awaiting release:
 - Filters: `Rated` filter (has or not a rating).
 - (API) GetPublicWatched: Support filtering for tag.
 - ExtraDetails: Added media type, release date and rating.
+- ExtraDetails: Change color of chips on posters depending on your status.
+  - PLANNED...-> $success (green)
+  - WATCHING..-> $info (blue)
+  - HELD......-> $warn (orange)
+  - DROPPED...-> $error (red)
 
 ## Changed
 
