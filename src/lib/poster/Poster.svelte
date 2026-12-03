@@ -353,9 +353,9 @@
 				}}
 			/>
 		{/if}
-		{#if watched && meta && !posterActive}
+		{#if watched && meta && media && !posterActive}
 			<!-- Must be on watched list, and poster not hovered -->
-			<ExtraDetails {...buildExtraDetails(meta.type, watched)} />
+			<ExtraDetails {...buildExtraDetails(meta.type, watched, media)} />
 		{/if}
 		<div
 			onclick={(e) => {
