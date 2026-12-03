@@ -27,6 +27,7 @@ These changes are awaiting release:
 - HorizontalList: Align items to left instead of adding space between. Ex: Fixes awkward space between when there are only 2 cast members. (thanks to [@Kiddo4993] for patching!)
 - Icon: Correct "filter" color and "sort" size.
 - GetWatchedList: Add missing return after writing error message (fixing invalid response when GetWatchedPage failed).
+- Menu: Make menu scrollable when window height cant accomodate entire menu height.
 
 ## Maintenance
 
