@@ -28,6 +28,7 @@ export type Icon =
 	| "compass"
 	| "document"
 	| "add"
+	| "minus"
 	| "arrow"
 	| "chevron"
 	| "search"
