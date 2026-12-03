@@ -55,7 +55,7 @@
 </script>
 
 {#if store.wlDetailedView && store.wlDetailedView.length > 0}
-	<div class="extra-details">
+	<div class="extra-details" data-status={status}>
 		<!--
       The `if` statements can't be on their own line to look pretty
       because that will cause whitespace in the generated markup,
@@ -144,6 +144,8 @@
 {/if}
 
 <style lang="scss">
+	@use "sass:color";
+
 	.extra-details {
 		position: absolute;
 		bottom: 5px;
@@ -181,6 +183,24 @@
 		.rating .rating-span:empty {
 			/* Can happen when content is not rated and using thumbs system */
 			display: none;
+		}
+
+		/* Status FINISHED will use default background-color */
+		&[data-status="PLANNED"] > span {
+			/* Success color seems stronger than our others, so its at .6  */
+			background-color: color.change($success, $alpha: 0.6);
+		}
+
+		&[data-status="WATCHING"] > span {
+			background-color: color.change($info, $alpha: 0.7);
+		}
+
+		&[data-status="HOLD"] > span {
+			background-color: color.change($warn, $alpha: 0.7);
+		}
+
+		&[data-status="DROPPED"] > span {
+			background-color: color.change($error, $alpha: 0.7);
 		}
 	}
 </style>
