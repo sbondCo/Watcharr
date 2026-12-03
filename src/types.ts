@@ -72,6 +72,7 @@ export type WLDetailedViewOption =
 	| "lastWatched"
 	| "dateAdded"
 	| "dateModified"
+	| "type"
 	// media* ones are from the media data (eg from TMDB).
 	| "mediaReleaseDate"
 	| "mediaRating";
