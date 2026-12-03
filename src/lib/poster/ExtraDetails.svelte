@@ -1,7 +1,12 @@
 <!-- Extra Details View For Posters -->
 <script lang="ts">
 	import { store } from "@/store.svelte";
-	import { RatingSystem } from "@/types";
+	import {
+		getContentTypeFromMedia,
+		MediaTypeE,
+		RatingSystem,
+		type Icon as IconT,
+	} from "@/types";
 	import {
 		getOrdinalSuffix,
 		monthsShort,
@@ -38,6 +43,16 @@
 				: `'${String(d.getFullYear()).substring(2, 4)}`;
 		return `${d.getDate()}${getOrdinalSuffix(d.getDate())} ${monthsShort[d.getMonth()]} ${year}`;
 	}
+
+	function mediaTypeIcon(type: MediaTypeE): IconT {
+		if (type === MediaTypeE.igdbGame) {
+			return "gamepad";
+		}
+		if (type === MediaTypeE.tmdbMovie) {
+			return "film";
+		}
+		return "tv";
+	}
 </script>
 
 {#if (page.url?.pathname === "/" || page.url?.pathname.startsWith("/search")) && store.wlDetailedView && store.wlDetailedView.length > 0}
@@ -49,7 +64,15 @@
       Can be reverted when its possible to trim whitespace in svelte
       OR when :empty tag is updated in browsers to new spec and counts whitespace as empty.
     -->
-		{#if dateAdded && store.wlDetailedView.includes("dateAdded")}
+		{#if media.type && store.wlDetailedView.includes("type")}
+			{@const ty = getContentTypeFromMedia(media)}
+			<span style:font-variant="small-caps" title="type">
+				<i><Icon i={mediaTypeIcon(media.type)} /></i>
+				<span>
+					{ty === "tv" ? "show" : ty}
+				</span>
+			</span>
+		{/if}{#if dateAdded && store.wlDetailedView.includes("dateAdded")}
 			<span title="Date added to watch list">
 				<i><Icon i="calendar" /></i>
 				<span>

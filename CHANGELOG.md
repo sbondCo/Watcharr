@@ -12,7 +12,7 @@ These changes are awaiting release:
 - Filters: `Thoughts` filter (has or not thoughts/review).
 - Filters: `Rated` filter (has or not a rating).
 - (API) GetPublicWatched: Support filtering for tag.
-- ExtraDetails: Added media release date and rating details.
+- ExtraDetails: Added media type, release date and rating.
 
 ## Changed
 

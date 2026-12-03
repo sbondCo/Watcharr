@@ -1,4 +1,4 @@
-import type { Media, SupportedMedia, Watched, WatchedStatus } from "@/types";
+import type { Media, Watched, WatchedStatus } from "@/types";
 
 export type PosterExtraDetails = {
 	rating: number | undefined;
@@ -9,15 +9,10 @@ export type PosterExtraDetails = {
 	 * Only for shows.
 	 */
 	lastWatched?: string;
-
 	media: Media;
 };
 
-export function buildExtraDetails(
-	t: SupportedMedia | undefined,
-	w: Watched,
-	m: Media,
-): PosterExtraDetails {
+export function buildExtraDetails(w: Watched, m: Media): PosterExtraDetails {
 	const obj = {
 		rating: w.rating,
 		status: w.status,

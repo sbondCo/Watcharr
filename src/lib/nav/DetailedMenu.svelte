@@ -20,6 +20,12 @@
 <Menu width="200px" {trackEl} {offsetPosForScroll}>
 	<h4 class="norm sm-caps">Shown Details</h4>
 	<button
+		class={`plain ${store.wlDetailedView?.includes("type") ? "on" : ""}`}
+		onclick={() => detailClicked("type")}
+	>
+		Type
+	</button>
+	<button
 		class={`plain ${store.wlDetailedView?.includes("statusRating") ? "on" : ""}`}
 		onclick={() => detailClicked("statusRating")}
 	>
