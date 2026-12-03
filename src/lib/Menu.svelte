@@ -52,6 +52,7 @@
 
 		// console.log(trackElBRect, window.scrollY);
 		let proposedY = trackElBRect.bottom + 10;
+		let rawwY = proposedY; // Y without window.scrollY offset just for styling.
 		if (offsetPosForScroll) {
 			proposedY += window.scrollY;
 		}
@@ -74,7 +75,7 @@
 			arrow -= d;
 		}
 
-		return { menu: newRect, arrow };
+		return { menu: newRect, arrow, rawwY };
 	});
 </script>
 
@@ -83,6 +84,7 @@
 	style:--w={width}
 	style:--r={`${pos.menu.x}px`}
 	style:--t={`${pos.menu.y}px`}
+	style:--traw={`${pos.rawwY}px`}
 	style:--ar={`${pos.arrow}px`}
 	style:--ac={arrowColor}
 	bind:this={menuEl}
@@ -106,6 +108,7 @@
 		background-color: $bg-color;
 		list-style: none;
 		z-index: 1000;
+		max-height: calc(100dvh - var(--traw) - 5px);
 
 		// The lil arrow, adjust its pos under each specific menu.
 		&:not(:has(> .arrow)):before,
