@@ -79,7 +79,9 @@
 	{/if}
 	{#if middle}
 		<div class="middle" bind:this={middleCtr}>
-			<div class="wrap" bind:this={middleWrap}>
+			<!-- We also have observe() attached here so it works when we need
+			 to move back into the main bar after already being split below. -->
+			<div class="wrap" bind:this={middleWrap} {@attach observe()}>
 				{@render middle()}
 			</div>
 		</div>
