@@ -10,7 +10,7 @@ import {
 	type UserSettings,
 	type WLDetailedViewOption,
 } from "./types";
-import type { Notification } from "./lib/util/notify";
+import { notify, type Notification } from "./lib/util/notify";
 import { browser } from "$app/environment";
 import { toggleTheme } from "./lib/util/theme";
 
@@ -258,56 +258,43 @@ if (browser) {
 }
 
 /**
- * Restore state from localStorage and apply values into
- * our `store`.
+ * Restore state from localStorage and apply values into our `store`.
  * Rehydrates directly into `_store` (the real store)
  * to avoid the setters that would trigger a save right
  * after rehydrate.
  */
 function rehydrateStore() {
 	console.info("rehydrateStore: Running..");
-	// Restore activeSort
-	const raf = localStorage.getItem("activeFilter");
-	if (raf) {
-		_store.activeSort = JSON.parse(raf);
-		console.debug(
-			"rehydrateStore: Restored activeSort:",
-			$state.snapshot(store.activeSort),
-		);
-	}
-	// Restore activeFilters
+
+	rehydrateStoreActiveSort();
 	rehydrateStoreActiveFilters();
 	// After restoring activeSort and activeFilter, set
 	// an initial value for our related query param state.
 	updateSortAndFiltersForQueryParams();
-	// Restore appTheme
-	const theme = localStorage.getItem("theme") as Theme;
-	if (theme) {
-		_store.appTheme = theme;
-		toggleTheme(theme, false);
-		console.debug(
-			"rehydrateStore: Restored appTheme:",
-			$state.snapshot(store.appTheme),
-		);
-	} else {
-		const defTheme: Theme = "system";
-		_store.appTheme = defTheme;
-		toggleTheme(defTheme, false);
-		console.debug(
-			"rehydrateStore: appTheme hydrated from system default (wont save):",
-			defTheme,
-		);
-	}
-	// Restore wlDetailedView
-	const wlDetailedViewR = localStorage.getItem("wlDetailedView");
-	if (wlDetailedViewR) {
-		_store.wlDetailedView = JSON.parse(wlDetailedViewR);
-		console.debug(
-			"rehydrateStore: Restored wlDetailedView:",
-			$state.snapshot(store.wlDetailedView),
-		);
-	}
+
+	rehydrateStoreTheme();
+
+	rehydrateStoreDetailedView();
+
 	console.info("rehydrateStore: Done.");
+}
+
+function rehydrateStoreActiveSort() {
+	try {
+		const raf = localStorage.getItem("activeFilter");
+		if (!raf) {
+			return;
+		}
+		_store.activeSort = JSON.parse(raf);
+		console.debug("rehydrateStoreActiveSort: Restored:", raf);
+	} catch (err) {
+		console.error("rehydrateStoreActiveSort: Failed!", err);
+		notify({
+			type: "error",
+			text: "Failed to restore ActiveSort!",
+			time: 10000,
+		});
+	}
 }
 
 function rehydrateStoreActiveFilters() {
@@ -348,5 +335,57 @@ function rehydrateStoreActiveFilters() {
 		}
 	} catch (err) {
 		console.error("rehydrateStoreActiveFilters: Failed!", err);
+		notify({
+			type: "error",
+			text: "Failed to restore ActiveFilters!",
+			time: 10000,
+		});
+	}
+}
+
+function rehydrateStoreTheme() {
+	try {
+		const theme = localStorage.getItem("theme") as Theme;
+		if (theme) {
+			_store.appTheme = theme;
+			toggleTheme(theme, false);
+			console.debug("rehydrateStoreTheme: Restored:", theme);
+		} else {
+			const defTheme: Theme = "system";
+			_store.appTheme = defTheme;
+			toggleTheme(defTheme, false);
+			console.debug(
+				"rehydrateStoreTheme: From system default (wont save):",
+				defTheme,
+			);
+		}
+	} catch (err) {
+		console.error("rehydrateStoreTheme: Failed!", err);
+		notify({
+			type: "error",
+			text: "Failed to restore Theme!",
+			time: 10000,
+		});
+	}
+}
+
+function rehydrateStoreDetailedView() {
+	try {
+		const wlDetailedViewR = localStorage.getItem("wlDetailedView");
+		if (!wlDetailedViewR) {
+			return;
+		}
+		_store.wlDetailedView = JSON.parse(wlDetailedViewR);
+		console.debug(
+			"rehydrateStore: Restored wlDetailedView:",
+			$state.snapshot(store.wlDetailedView),
+		);
+	} catch (err) {
+		console.error("rehydrateStoreDetailedView: Failed!", err);
+		notify({
+			type: "error",
+			text: "Failed to restore DetailedView!",
+			time: 10000,
+		});
 	}
 }
