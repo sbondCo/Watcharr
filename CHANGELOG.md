@@ -51,7 +51,7 @@ These changes are awaiting release:
 - Menu: Make global `span` style restricted to `span.menu-note`.
 - Created `SwitchTri` component, a 3 way switch similar to our current 2 way switch (Checkbox).
 - FilterMenu: Use `store.hasActiveFilters` instead of using own duplicate check.
-- rehydrateStore: Move filter restore to its own function and add try/catch.
+- rehydrateStore: Move each restore to its own function and add error handling.
 
 # [4.4.0] - 2026-11-18T17:07:00Z
 
