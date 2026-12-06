@@ -20,7 +20,6 @@
 			bind:this={sortBtn}
 		>
 			<Icon i="sort" wh={16} />
-			Sort
 		</button>
 
 		{#if sortMenuShown}
@@ -38,7 +37,6 @@
 			bind:this={filterBtn}
 		>
 			<Icon i="filter" wh={16} />
-			Filter
 		</button>
 
 		{#if filterMenuShown}
