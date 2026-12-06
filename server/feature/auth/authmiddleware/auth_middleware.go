@@ -2,6 +2,8 @@ package authmiddleware
 
 import (
 	"log/slog"
+	"net/http"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -10,6 +12,7 @@ import (
 	"github.com/sbondCo/Watcharr/database/entity"
 	"github.com/sbondCo/Watcharr/feature/auth/permission"
 	"github.com/sbondCo/Watcharr/feature/user/usermiddleware"
+	"github.com/sbondCo/Watcharr/router"
 )
 
 // Auth middleware
@@ -17,6 +20,11 @@ func AuthRequired(cfg *config.ServerConfig) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		slog.Debug("AuthRequired middleware hit")
 		atoken := c.GetHeader("Authorization")
+		// Api keys only work on routes using ApiKeyOrAuthRequired.
+		if strings.HasPrefix(atoken, ApiKeyPrefix) {
+			c.AbortWithStatusJSON(http.StatusForbidden, router.ErrorResponse{Error: ErrMsgApiKeyNotAllowed})
+			return
+		}
 		// Make sure auth header isn't empty
 		if atoken == "" {
 			slog.Warn("Returning 401, Authorization header not provided")

@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/sbondCo/Watcharr/database/entity"
 	"github.com/sbondCo/Watcharr/domain"
 	"github.com/sbondCo/Watcharr/feature/auth/authmiddleware"
 	"github.com/sbondCo/Watcharr/router"
@@ -24,13 +25,16 @@ func NewRouter(br *router.BaseRouter, service *Service) *Router {
 }
 
 func (r *Router) AddRoutes() {
-	tag := r.br.Router.Group("/tag").Use(authmiddleware.AuthRequired(r.br.Cfg))
+	// Auth is added per route, since some routes accept api keys.
+	tag := r.br.Router.Group("/tag")
+	auth := authmiddleware.AuthRequired(r.br.Cfg)
+	authRead := authmiddleware.ApiKeyOrAuthRequired(r.br.Cfg, r.br.DB, entity.APIKEY_SCOPE_TAG_READ)
 
-	tag.GET("", r.GetTags)
-	tag.GET(":id", r.GetTag)
-	tag.POST("", r.CreateTag)
-	tag.PUT(":id", r.UpdateTag)
-	tag.DELETE(":id", r.DeleteTag)
+	tag.GET("", authRead, r.GetTags)
+	tag.GET(":id", authRead, r.GetTag)
+	tag.POST("", auth, r.CreateTag)
+	tag.PUT(":id", auth, r.UpdateTag)
+	tag.DELETE(":id", auth, r.DeleteTag)
 }
 
 // Get all of our tags.

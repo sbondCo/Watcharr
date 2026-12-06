@@ -23,6 +23,8 @@ const (
 	PERM_ADMIN
 	PERM_REQUEST_CONTENT
 	PERM_REQUEST_CONTENT_AUTO_APPROVE
+	// Create and use api keys.
+	PERM_API_KEYS
 )
 
 // uniqueIndex applied between Username and UserType, so same usernames can exist, but only with different types.

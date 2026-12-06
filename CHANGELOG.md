@@ -2,6 +2,12 @@
 
 These changes are awaiting release:
 
+## Added
+
+- API Keys: Create keys in settings so other apps can use your account through the API.
+  - (API) Sent as `Authorization: ApiKey <key>`. Each key only works on the routes it was given (watched list read/add, tags read, search, or `All`) and never on account routes.
+  - Manage Users: `API Keys` permission controls who can create and use keys (taking it away stops their keys working).
+
 # [4.5.1] - 2026-12-08T03:25:00Z
 
 ## Fixed

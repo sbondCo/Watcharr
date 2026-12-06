@@ -34,7 +34,7 @@ func NewRouter(br *router.BaseRouter, service *Service, watchedProvider WatchedP
 }
 
 func (r *Router) AddRoutes() {
-	search := r.br.Router.Group("/search").Use(authmiddleware.AuthRequired(r.br.Cfg))
+	search := r.br.Router.Group("/search").Use(authmiddleware.ApiKeyOrAuthRequired(r.br.Cfg, r.br.DB, entity.APIKEY_SCOPE_SEARCH))
 
 	// Master search
 	search.GET("", router.PaginatedRequest(true), r.GetSearch)
@@ -64,9 +64,19 @@ func (r *Router) GetSearch(c *gin.Context) {
 		)
 		return
 	}
+	// Search results include the user's watched list data, so api keys
+	// without access to the watched list get plain search results.
+	canReadWatched := authmiddleware.ApiKeyAllows(c, entity.APIKEY_SCOPE_WATCHED_READ)
+	if !canReadWatched {
+		req.PreferMyList = false
+	}
 	resp, err := r.service.Search(req, pp, userId)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: err.Error()})
+		return
+	}
+	if !canReadWatched {
+		c.JSON(http.StatusOK, resp)
 		return
 	}
 

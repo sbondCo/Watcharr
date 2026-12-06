@@ -13,6 +13,7 @@
 	import { toggleTheme } from "@/lib/util/theme";
 	import { resolve } from "$app/paths";
 	import UserServices from "./UserServices.svelte";
+	import ApiKeys from "./ApiKeys.svelte";
 
 	let user = $derived(store.userInfo);
 	let settings = $derived(store.userSettings);
@@ -183,6 +184,10 @@
 			<h3>Services</h3>
 
 			<UserServices />
+
+			<h3>API Keys</h3>
+
+			<ApiKeys />
 
 			<div class="row btns">
 				<button onclick={() => goto(resolve("/import"))}>Import</button>
