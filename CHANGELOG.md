@@ -2,6 +2,10 @@
 
 These changes are awaiting release:
 
+<video width="800" controls>
+  <source src="./changelog/4.5.0/0.webm" type="video/webm">
+</video>
+
 ## Added
 
 - Created RefinePageTitle to show title, total results, active sort, active filters and Sort/Filter buttons.
