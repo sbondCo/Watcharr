@@ -2,9 +2,7 @@
 
 These changes are awaiting release:
 
-<video width="800" controls>
-  <source src="./changelog/4.5.0/0.webm" type="video/webm">
-</video>
+<img width="500" alt="example of new homepage and animation" src="./changelog/4.5.0/0.webp" />
 
 ## Added
 
