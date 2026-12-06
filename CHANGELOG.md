@@ -2,6 +2,8 @@
 
 These changes are awaiting release:
 
+# [4.5.0] - 2026-12-06T18:00:00Z
+
 <img width="500" alt="example of new homepage and animation" src="./changelog/4.5.0/0.webp" />
 
 ## Added
@@ -2011,7 +2013,8 @@ Welcome to Watcharr :popcorn:, hope it is enjoyed and improves anyone's experien
 
 <!-- Version Changelog References (newest first) -->
 
-[Unreleased]: https://github.com/sbondCo/Watcharr/compare/v4.4.0...HEAD
+[Unreleased]: https://github.com/sbondCo/Watcharr/compare/v4.5.0...HEAD
+[4.5.0]: https://github.com/sbondCo/Watcharr/compare/v4.4.0...v4.5.0
 [4.4.0]: https://github.com/sbondCo/Watcharr/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/sbondCo/Watcharr/compare/v4.2.2...v4.3.0
 [4.2.2]: https://github.com/sbondCo/Watcharr/compare/v4.2.1...v4.2.2
