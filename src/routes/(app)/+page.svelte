@@ -12,7 +12,8 @@
 	import RefinePageTitle from "@/lib/watched/refine/RefinePageTitle.svelte";
 	import { clearActiveFilters, store } from "@/store.svelte";
 	import { type Media, type PaginationResponse } from "@/types";
-	import { onDestroy, untrack } from "svelte";
+	import { onDestroy, tick, untrack } from "svelte";
+	import type { Snapshot } from "./$types";
 
 	const scroll = infScroll({ callback: onScrollToBottom });
 	const dataLoader = paginatedLoader<Media, undefined>(load);
@@ -57,10 +58,46 @@
 			untrack(() => {
 				// We don't want to trigger another re-run of this
 				// effect when state inside these funcs changes.
+				// Filters changed, don't try to restore an old scroll position.
+				restoreTo = undefined;
 				dataLoader.reset();
 				dataLoader.runFn();
 			});
 		}
+	});
+
+	// Position to restore when coming back to this page (eg: with the
+	// browsers back button), set by `snapshot.restore` below.
+	let restoreTo: { page: number; scrollY: number } | undefined = $state();
+
+	// SvelteKit calls capture when we leave this page and restore when we come
+	// back to it, so the user doesn't lose their place in the list (#1116).
+	export const snapshot: Snapshot<{ page: number; scrollY: number }> = {
+		capture: () => ({ page: dataLoader.state.page, scrollY: window.scrollY }),
+		restore: (v) => {
+			if (v.page > 1 || v.scrollY > 0) {
+				restoreTo = v;
+			}
+		},
+	};
+
+	// Load the pages we had before, one at a time, then scroll back.
+	$effect(() => {
+		if (!restoreTo || dataLoader.state.reqLoading) {
+			return;
+		}
+		if (
+			!dataLoader.state.reqLoadError &&
+			dataLoader.state.page < restoreTo.page &&
+			dataLoader.state.page < dataLoader.state.pageMax
+		) {
+			untrack(() => dataLoader.runFn());
+			return;
+		}
+		const y = restoreTo.scrollY;
+		restoreTo = undefined;
+		// Wait for the last page to render before scrolling.
+		tick().then(() => window.scrollTo(0, y));
 	});
 
 	onDestroy(() => {
