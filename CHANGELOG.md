@@ -2,6 +2,8 @@
 
 These changes are awaiting release:
 
+# [4.5.1] - 2026-12-08T03:25:00Z
+
 ## Fixed
 
 - Trakt Import: Replaced API import with trakt data export zip support.
@@ -2018,7 +2020,8 @@ Welcome to Watcharr :popcorn:, hope it is enjoyed and improves anyone's experien
 
 <!-- Version Changelog References (newest first) -->
 
-[Unreleased]: https://github.com/sbondCo/Watcharr/compare/v4.5.0...HEAD
+[Unreleased]: https://github.com/sbondCo/Watcharr/compare/v4.5.1...HEAD
+[4.5.1]: https://github.com/sbondCo/Watcharr/compare/v4.5.0...v4.5.1
 [4.5.0]: https://github.com/sbondCo/Watcharr/compare/v4.4.0...v4.5.0
 [4.4.0]: https://github.com/sbondCo/Watcharr/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/sbondCo/Watcharr/compare/v4.2.2...v4.3.0
