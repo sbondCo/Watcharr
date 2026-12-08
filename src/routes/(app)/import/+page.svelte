@@ -23,11 +23,16 @@
 		TagAddRequest,
 		TodoMoviesCustomList,
 		TodoMoviesMovie,
+		JobCreatedResponse,
 	} from "@/types";
-	import Icon from "@/lib/Icon.svelte";
 	import { resolve } from "$app/paths";
+	import { req } from "@/lib/util/api";
+	import JobWatcherModal, {
+		type GetJobIdFunc,
+	} from "@/lib/JobWatcherModal.svelte";
 
 	let isLoading = $state(false);
+	let jobWatcherGetJobId: GetJobIdFunc | undefined = $state();
 
 	function processFiles(
 		files: FileList | null | undefined,
@@ -678,6 +683,56 @@
 		}
 	}
 
+	async function processFilesTrakt(files?: FileList | null) {
+		try {
+			jobWatcherGetJobId = undefined;
+			console.log("processFilesTrakt", files);
+			if (!files || files?.length <= 0) {
+				console.error("processFilesTrakt", "No files to process!");
+				notify({
+					type: "error",
+					text: "File not found in dropped items. Please try again or refresh.",
+					time: 6000,
+				});
+				return;
+			}
+			if (files.length > 1) {
+				notify({
+					type: "error",
+					text: "Only one file at a time is supported. Continuing with the first.",
+					time: 6000,
+				});
+			}
+
+			const file = files[0];
+			if (file.type !== "" && !file.name.endsWith(".zip")) {
+				notify({
+					type: "error",
+					text: "Must be a Trakt Export ZIP file",
+				});
+				return;
+			}
+
+			jobWatcherGetJobId = async () => {
+				const fd = new FormData();
+				fd.append("zip", files[0]);
+				const r = await req.post<JobCreatedResponse>("/import/trakt", fd);
+				console.log("startSync: Response:", r);
+				if (!r?.jobId) {
+					notify({
+						type: "error",
+						text: "No job id was returned! Cannot watch job, if it even started.",
+					});
+					return;
+				}
+				return { jobId: r.jobId };
+			};
+		} catch (err) {
+			notify({ type: "error", text: "Failed to read files!" });
+			console.error("import: Failed to read files!", err);
+		}
+	}
+
 	onMount(() => {
 		if (!localStorage.getItem("token")) {
 			goto(resolve("/login"));
@@ -692,7 +747,7 @@
 				<h2>Import Your Watchlist</h2>
 				<h5 class="norm">beta</h5>
 			</span>
-			<!-- <h4 class="norm">Currently txt and csv (TMDb export) files are supported.</h4> -->
+			<h5 class="norm">Droping files supported.</h5>
 		</div>
 		<div class="big-btns">
 			{#if isLoading}
@@ -715,10 +770,11 @@
 					filesSelected={(f) => processFiles(f, "tmdb")}
 				/>
 
-				<button class="plain" onclick={() => goto(resolve("/import/trakt"))}>
-					<Icon i="trakt" wh="100%" />
-					<h4 class="norm">Trakt Import</h4>
-				</button>
+				<DropFileButton
+					icon="trakt"
+					text="Trakt ZIP"
+					filesSelected={(f) => processFilesTrakt(f)}
+				/>
 
 				<DropFileButton
 					icon="imdb"
@@ -754,6 +810,15 @@
 		</div>
 	</div>
 </div>
+
+{#if jobWatcherGetJobId}
+	<JobWatcherModal
+		modalTitle="Trakt Import"
+		messages={{ starting: "Trakt import job is starting" }}
+		getJobId={jobWatcherGetJobId}
+		onClose={() => (jobWatcherGetJobId = undefined)}
+	/>
+{/if}
 
 <style lang="scss">
 	.content {

@@ -2,6 +2,11 @@
 
 These changes are awaiting release:
 
+## Fixed
+
+- Trakt Import: Replaced API import with trakt data export zip support.
+- Trakt Import: Support importing lists (as tags).
+
 # [4.5.0] - 2026-12-06T18:00:00Z
 
 <img width="500" alt="example of new homepage and animation" src="./changelog/4.5.0/0.webp" />
