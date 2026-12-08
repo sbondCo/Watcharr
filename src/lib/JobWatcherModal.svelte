@@ -8,10 +8,12 @@
 	import { req } from "./util/api";
 	import { ReqerError } from "./util/fetch";
 
+	export type GetJobIdFunc = () => Promise<{ jobId: string } | undefined>;
+
 	interface Props {
 		modalTitle: string;
 		// Promise that returns the job id to watch.
-		getJobId: () => Promise<{ jobId: string } | undefined>;
+		getJobId: GetJobIdFunc;
 		onClose: () => void;
 		messages: {
 			starting: string;
