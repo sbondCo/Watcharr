@@ -59,6 +59,7 @@ func Setup(db *gorm.DB) error {
 		&entity.Game{},
 		&entity.ArrRequest{},
 		&entity.Tag{},
+		&entity.ApiKey{},
 	)
 	if err != nil {
 		slog.Error("Setup: Auto migration failed.")

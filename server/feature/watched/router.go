@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/sbondCo/Watcharr/database/entity"
 	"github.com/sbondCo/Watcharr/domain"
 	"github.com/sbondCo/Watcharr/feature/auth/authmiddleware"
 	"github.com/sbondCo/Watcharr/router"
@@ -25,16 +26,20 @@ func NewRouter(br *router.BaseRouter, service *Service) *Router {
 }
 
 func (r *Router) AddRoutes() {
-	watched := r.br.Router.Group("/watched").Use(authmiddleware.AuthRequired(r.br.Cfg))
+	// Auth is added per route, since some routes accept api keys.
+	watched := r.br.Router.Group("/watched")
+	auth := authmiddleware.AuthRequired(r.br.Cfg)
+	authRead := authmiddleware.ApiKeyOrAuthRequired(r.br.Cfg, r.br.DB, entity.APIKEY_SCOPE_WATCHED_READ)
+	authAdd := authmiddleware.ApiKeyOrAuthRequired(r.br.Cfg, r.br.DB, entity.APIKEY_SCOPE_WATCHED_ADD)
 
-	watched.GET("", router.PaginatedRequest(false), r.GetWatchedList)
-	watched.GET(":id/:username", router.PaginatedRequest(true), r.GetPublicWatchedList)
-	watched.POST("", r.AddWatched)
-	watched.PUT(":id", r.UpdateWatched)
-	watched.DELETE(":id", r.DeleteWatched)
+	watched.GET("", authRead, router.PaginatedRequest(false), r.GetWatchedList)
+	watched.GET(":id/:username", auth, router.PaginatedRequest(true), r.GetPublicWatchedList)
+	watched.POST("", authAdd, r.AddWatched)
+	watched.PUT(":id", auth, r.UpdateWatched)
+	watched.DELETE(":id", auth, r.DeleteWatched)
 	// TODO Move add/delete watched from tag to the `tag` package (the service code is there so the route may as well be under there, also avoids a circular dep).
-	watched.POST(":id/tag/:tagId", r.AddWatchedToTag)
-	watched.DELETE(":id/tag/:tagId", r.DeleteWatchedFromTag)
+	watched.POST(":id/tag/:tagId", auth, r.AddWatchedToTag)
+	watched.DELETE(":id/tag/:tagId", auth, r.DeleteWatchedFromTag)
 }
 
 // Get our (logged in user) watched list.

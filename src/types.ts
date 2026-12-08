@@ -329,6 +329,7 @@ export enum UserPermission {
 	PERM_ADMIN = 2,
 	PERM_REQUEST_CONTENT = 4,
 	PERM_REQUEST_CONTENT_AUTO_APPROVE = 8,
+	PERM_API_KEYS = 16,
 }
 
 export interface Image {
@@ -948,6 +949,25 @@ export interface Tag extends dbModel {
 	name: string;
 	color: string;
 	bgColor: string;
+}
+
+// Same values as `ApiKeyScope` on the server.
+export enum ApiKeyScope {
+	All = 1,
+	WatchedRead = 2,
+	WatchedAdd = 4,
+	TagRead = 8,
+	Search = 16,
+}
+
+export interface ApiKey {
+	id: number;
+	createdAt: string;
+	updatedAt: string;
+	name: string;
+	key: string;
+	scopes: ApiKeyScope;
+	lastUsedAt?: string;
 }
 
 export interface TagAddRequest {

@@ -126,6 +126,23 @@
 			/>
 		</Setting>
 
+		<Setting
+			title="API Keys"
+			desc="Let user create API keys. Taking this away stops their keys working."
+			row
+		>
+			<Checkbox
+				name="PERM_API_KEYS"
+				value={userHasPermission(
+					user.permissions,
+					UserPermission.PERM_API_KEYS,
+				)}
+				toggled={() => {
+					userTogglePermission(UserPermission.PERM_API_KEYS);
+				}}
+			/>
+		</Setting>
+
 		<h3 class="norm">Other</h3>
 
 		<Setting
