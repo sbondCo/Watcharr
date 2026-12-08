@@ -24,11 +24,11 @@
 	import PersonPoster from "@/lib/poster/PersonPoster.svelte";
 	import FilterDropDown from "./FilterDropDown.svelte";
 	import { resolve } from "$app/paths";
+	import { parseDiscoverFilter } from "./filters";
 
 	const scroll = infScroll({ callback: onScrollToBottom });
 	const dataLoader = paginatedLoader<Media, undefined>(load);
 
-	let discoverFilter: DiscoverFilter = $state(DiscoverFilter.trending);
 	let discoverType: SearchType | undefined = $derived.by(() => {
 		const t = page.url.searchParams.get("type");
 		if (t) {
@@ -36,6 +36,11 @@
 		}
 		return SearchType.multi;
 	});
+	// Filter is kept in the url (like type), so it is not lost
+	// when coming back to this page (eg: with the browsers back button).
+	let discoverFilter: DiscoverFilter = $derived(
+		parseDiscoverFilter(page.url.searchParams.get("filter"), discoverType),
+	);
 	let nextLoadParams: DiscoverRequest = $derived({
 		page: dataLoader.state.page + 1,
 		type: discoverType,
@@ -72,9 +77,28 @@
 		} else {
 			curLocation.searchParams.set("type", to);
 		}
+		// Reset filter as we change type to avoid going into new
+		// type with unsupported filter that was set in previous type.
+		curLocation.searchParams.delete("filter");
 		// Running the goto will cause afterNavigate hook to be called,
 		// which will run a fresh search, so nothing else to do here.
 		goto(resolve(`/discover?${curLocation.searchParams.toString()}`));
+	}
+
+	function setActiveDiscoverFilter(to: DiscoverFilter) {
+		console.debug("setActiveDiscoverFilter: to:", to);
+		const curLocation = new URL(page.url);
+		if (to === DiscoverFilter.trending) {
+			curLocation.searchParams.delete("filter");
+		} else {
+			curLocation.searchParams.set("filter", to);
+		}
+		// Replace history entry, so going back doesn't step through
+		// every filter change. Like with setActiveDiscoverType, the
+		// afterNavigate hook will run a fresh search.
+		goto(resolve(`/discover?${curLocation.searchParams.toString()}`), {
+			replaceState: true,
+		});
 	}
 
 	onMount(() => {
@@ -110,10 +134,6 @@
 					active={discoverType}
 					disabled={false}
 					onChange={(nowActive) => {
-						// Reset discoverFilter as we change type filter
-						// to avoid going into new type filter with unsupported
-						// discoverFilter that was set in previous type.
-						discoverFilter = DiscoverFilter.trending;
 						setActiveDiscoverType(nowActive as SearchType | undefined);
 					}}
 				/>
@@ -124,7 +144,7 @@
 					bind:active={discoverFilter}
 					onChange={() => {
 						console.log("Discover FilterDropDown Selected Change");
-						dataLoader.runFn(PaginatedLoaderRunFnAction.Reset);
+						setActiveDiscoverFilter(discoverFilter);
 					}}
 				/>
 			</div>
