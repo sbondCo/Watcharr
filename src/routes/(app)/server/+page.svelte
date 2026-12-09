@@ -311,9 +311,13 @@
 							bind:value={serverConfig.TMDB_READ_ACCESS_TOKEN}
 							onblur={() => {
 								tmdbkDisabled = true;
-								updateServerConfig("TMDB_READ_ACCESS_TOKEN", serverConfig!.TMDB_READ_ACCESS_TOKEN, () => {
-									tmdbkDisabled = false;
-								});
+								updateServerConfig(
+									"TMDB_READ_ACCESS_TOKEN",
+									serverConfig!.TMDB_READ_ACCESS_TOKEN,
+									() => {
+										tmdbkDisabled = false;
+									},
+								);
 							}}
 							disabled={tmdbkDisabled}
 						/>

@@ -2,6 +2,10 @@
 
 These changes are awaiting release:
 
+## Added
+
+- TMDB Read Access Token support (#1168 thanks to [@roxi-afk]!)
+
 # [4.5.1] - 2026-12-08T03:25:00Z
 
 ## Fixed
@@ -2140,3 +2144,4 @@ Welcome to Watcharr :popcorn:, hope it is enjoyed and improves anyone's experien
 [@kats1123]: https://github.com/kats1123
 [@Terence-D]: https://github.com/Terence-D
 [@Kiddo4993]: https://github.com/Kiddo4993
+[@roxi-afk]: https://github.com/roxi-afk
