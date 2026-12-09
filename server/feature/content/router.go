@@ -81,7 +81,7 @@ func (r *Router) GetMovieDetails(c *gin.Context) {
 		ID:      c.Param("id"),
 		Country: c.MustGet("userCountry").(string),
 		Params: map[string]string{
-			"append_to_response": "videos,watch/providers,similar",
+			"append_to_response": "videos,watch/providers,recommendations,similar",
 		},
 	})
 	if err != nil {
@@ -139,7 +139,7 @@ func (r *Router) GetTvDetails(c *gin.Context) {
 		ID:      c.Param("id"),
 		Country: c.MustGet("userCountry").(string),
 		Params: map[string]string{
-			"append_to_response": "videos,watch/providers,similar,external_ids,keywords",
+			"append_to_response": "videos,watch/providers,recommendations,similar,external_ids,keywords",
 		},
 	})
 	if err != nil {
