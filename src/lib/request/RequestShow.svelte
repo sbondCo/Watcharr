@@ -46,6 +46,11 @@
 			: [],
 	);
 	let addRequestRunning = $state(false);
+	// Requesting with no seasons selected adds the show to sonarr with
+	// every season unmonitored, so nothing would ever be downloaded.
+	let noSeasonsSelected = $derived(
+		seasonItems.length > 0 && !seasonItems.some((s) => s.value),
+	);
 
 	async function getServers() {
 		try {
@@ -229,8 +234,15 @@
 				</Setting>
 			{/if}
 
-			<button onclick={request} disabled={addRequestRunning}>
-				{approveMode ? "Approve" : "Request"}
+			<button
+				onclick={request}
+				disabled={addRequestRunning || noSeasonsSelected}
+			>
+				{noSeasonsSelected
+					? "Select Season(s)"
+					: approveMode
+						? "Approve"
+						: "Request"}
 			</button>
 		{:else}
 			<Spinner />
