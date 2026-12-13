@@ -373,8 +373,9 @@ type MovieDetails struct {
 	Status MovieStatus `json:"status"`
 
 	// Extra items because we use `append_to_response` on the request
-	ExternalIds ExternalIdsMovie `json:"external_ids"`
-	Similar     MovieSimilar     `json:"similar"`
+	ExternalIds     ExternalIdsMovie `json:"external_ids"`
+	Recommendations MovieSimilar     `json:"recommendations"`
+	Similar         MovieSimilar     `json:"similar"`
 }
 
 func (t *MovieDetails) AsMedia() domain.Media {
@@ -391,8 +392,15 @@ func (t *MovieDetails) AsMedia() domain.Media {
 	m.IDs.IMDB = t.ExternalIds.ImdbID
 	m.IDs.Wikidata = t.ExternalIds.WikidataID
 	// Convert similar items to media too.
-	for i := range t.Similar.Results {
-		m.Similar = append(m.Similar, t.Similar.Results[i].AsMedia())
+	// Prefer recommendations (what people watch together), they are far
+	// more relevant than similar (only shared genres and keywords), but
+	// fall back to similar when tmdb has no recommendations for this movie.
+	similar := t.Recommendations.Results
+	if len(similar) == 0 {
+		similar = t.Similar.Results
+	}
+	for i := range similar {
+		m.Similar = append(m.Similar, similar[i].AsMedia())
 	}
 	return m
 }
@@ -497,9 +505,10 @@ type ShowDetails struct {
 	Status ShowStatus `json:"status"`
 
 	// Extra items because we use `append_to_response` on the request
-	ExternalIds ExternalIdsShow `json:"external_ids"`
-	Keywords    Keywords        `json:"keywords"`
-	Similar     ShowSimilar     `json:"similar"`
+	ExternalIds     ExternalIdsShow `json:"external_ids"`
+	Keywords        Keywords        `json:"keywords"`
+	Recommendations ShowSimilar     `json:"recommendations"`
+	Similar         ShowSimilar     `json:"similar"`
 }
 
 func (t *ShowDetails) AsMedia() domain.Media {
@@ -523,8 +532,13 @@ func (t *ShowDetails) AsMedia() domain.Media {
 	m.IDs.Wikidata = t.ExternalIds.WikidataID
 	m.IDs.TVDB = t.ExternalIds.TvdbID
 	// Convert similar items to media too.
-	for i := range t.Similar.Results {
-		m.Similar = append(m.Similar, t.Similar.Results[i].AsMedia())
+	// Prefer recommendations, fall back to similar (see MovieDetails.AsMedia).
+	similar := t.Recommendations.Results
+	if len(similar) == 0 {
+		similar = t.Similar.Results
+	}
+	for i := range similar {
+		m.Similar = append(m.Similar, similar[i].AsMedia())
 	}
 	// Seasons
 	for _, v := range t.Seasons {
