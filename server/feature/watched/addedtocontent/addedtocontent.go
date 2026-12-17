@@ -2,6 +2,7 @@ package addedtocontent
 
 import (
 	"log/slog"
+	"strconv"
 
 	"github.com/sbondCo/Watcharr/database/entity"
 	"github.com/sbondCo/Watcharr/util"
@@ -9,17 +10,17 @@ import (
 )
 
 type Addable interface {
-	GetId() int
+	GetId() string
 	GetMediaType() util.SupportedMedia
 }
 
 type IdToTypePair struct {
-	Id   int
+	Id   string
 	Type util.SupportedMedia
 }
 
 type WatchedProvider interface {
-	GetWatchedItemBySupportedMediaId(userId uint, id uint, t util.SupportedMedia) (entity.Watched, error)
+	GetWatchedItemBySupportedMediaId(userId uint, id string, t util.SupportedMedia) (entity.Watched, error)
 	GetWatchedItemsBySupportedMediaIds(userId uint, c []IdToTypePair) ([]entity.Watched, error)
 }
 
@@ -58,17 +59,29 @@ func AddList[S Addable](
 	if ws, err := wp.GetWatchedItemsBySupportedMediaIds(userId, contentIdAndTypePairs); err == nil {
 		for _, v := range ws {
 			for i, vv := range s {
-				if
-				// IF is content
-				(vv.GetMediaType() == v.Content.GetTypeSupportedMedia() && v.Content != nil && vv.GetId() == v.Content.TmdbID) ||
-					// If is game
-					(vv.GetMediaType() == util.SupportedMediaGame && v.Game != nil && vv.GetId() == v.Game.IgdbID) {
+				var isContent = func() bool {
+					return vv.GetMediaType() == v.Content.GetTypeSupportedMedia() &&
+						v.Content != nil &&
+						vv.GetId() == strconv.Itoa(v.Content.TmdbID)
+				}
+				var isGame = func() bool {
+					return vv.GetMediaType() == util.SupportedMediaGame &&
+						v.Game != nil &&
+						vv.GetId() == strconv.Itoa(v.Game.IgdbID)
+				}
+				var isBook = func() bool {
+					return vv.GetMediaType() == util.SupportedMediaBook &&
+						v.Book != nil &&
+						vv.GetId() == v.Book.OLID
+				}
+
+				if isContent() || isGame() || isBook() {
 					addCb(i, &v)
 				}
 			}
 		}
 	} else {
-		slog.Error("AddList: Getting watched items by tmdbIds failed!", "error", err)
+		slog.Error("AddList: Getting watched items by Media IDs failed!", "error", err)
 		return err
 	}
 	return nil
@@ -82,7 +95,7 @@ func Add[S Addable](
 ) error {
 	watchedEntry, err := wp.GetWatchedItemBySupportedMediaId(
 		userId,
-		uint(s.GetId()),
+		s.GetId(),
 		s.GetMediaType(),
 	)
 	if err != nil {

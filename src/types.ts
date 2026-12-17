@@ -200,7 +200,7 @@ export interface Watched {
 export interface WatchedAddRequest {
 	tmdbId?: number;
 	igdbId?: number;
-	olid?: string;
+	olId?: string;
 	contentType: SupportedMedia;
 	rating?: number;
 	status?: WatchedStatus;
@@ -365,7 +365,7 @@ export interface MediaIDs {
 	tvdb?: number;
 
 	igdb?: number;
-	olid?: number;
+	ol?: number;
 }
 
 export enum MediaTypeE {
@@ -373,8 +373,7 @@ export enum MediaTypeE {
 	tmdbShow = "tmdb_tv",
 	tmdbPerson = "tmdb_person",
 	igdbGame = "igdb_game",
-	olBook = "ol_book",
-	olBookAuthor = "ol_book_author",
+	olWork = "ol_work",
 }
 
 export interface Media {
@@ -412,13 +411,31 @@ export function getContentTypeFromMedia(m: Media): ContentType | undefined {
 			return "tv";
 		case MediaTypeE.igdbGame:
 			return "game";
+		case MediaTypeE.olWork:
+			return "book";
+	}
+	return;
+}
+
+export function getSupportedMediaFromMedia(
+	m: Media,
+): SupportedMedia | undefined {
+	switch (m.type) {
+		case MediaTypeE.tmdbMovie:
+			return "movie";
+		case MediaTypeE.tmdbShow:
+			return "tv";
+		case MediaTypeE.igdbGame:
+			return "game";
+		case MediaTypeE.olWork:
+			return "book";
 	}
 	return;
 }
 
 export interface MediaGenre {
 	// ID Is for external db id.
-	id: number;
+	id: string;
 	// Genre name.
 	name: string;
 }

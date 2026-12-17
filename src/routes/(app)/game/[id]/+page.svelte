@@ -165,6 +165,7 @@
 
 			<MyReview
 				watched={game.watched}
+				type="game"
 				contentTitle={game.name}
 				onRatingChanged={(n) => contentChanged(undefined, n)}
 				onStatusChanged={(n) => contentChanged(n)}
@@ -186,6 +187,7 @@
 			{#if game.watched}
 				<Activity
 					activity={game.watched.activity}
+					type="game"
 					onRemoved={(a) => activityRemovedHook(game?.watched, a)}
 				/>
 			{/if}

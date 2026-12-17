@@ -174,7 +174,7 @@ export async function updateWatched(
 		} else if (opts.contentType === "game") {
 			reqBody.igdbId = opts.contentId as number;
 		} else if (opts.contentType === "book") {
-			reqBody.olid = opts.contentId as string;
+			reqBody.olId = opts.contentId as string;
 		} else {
 			throw "invalid contentType";
 		}

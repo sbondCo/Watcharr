@@ -38,7 +38,7 @@ type Watched struct {
 	Content         *Content         `json:"content,omitempty"`
 	GameID          *int             `json:"-" gorm:"uniqueIndex:userngamidx"`
 	Game            *Game            `json:"game,omitempty"`
-	BookID          *int             `json:"-" gorm:"uniqueIndex:usernbookidx"`
+	BookID          *uint            `json:"-" gorm:"uniqueIndex:usernbookidx"`
 	Book            *Book            `json:"book,omitempty"`
 	Activity        []Activity       `json:"activity"`
 	WatchedSeasons  []WatchedSeason  `json:"watchedSeasons,omitempty"`  // For shows

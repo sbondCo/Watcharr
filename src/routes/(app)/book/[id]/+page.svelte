@@ -3,9 +3,7 @@
 	import Spinner from "@/lib/Spinner.svelte";
 	import HorizontalList from "@/lib/HorizontalList.svelte";
 	import { req, updateWatched } from "@/lib/util/api";
-	import { store } from "@/store.svelte";
-	import { MediaTypeE, type Media, type WatchedStatus } from "@/types";
-	import Activity from "@/lib/Activity.svelte";
+	import { type Media, type WatchedStatus } from "@/types";
 	import Title from "@/lib/content/Title.svelte";
 	import ProvidersList from "@/lib/content/ProvidersList.svelte";
 	import Icon from "@/lib/Icon.svelte";
@@ -18,11 +16,21 @@
 	import MyReview from "@/lib/content/MyReview.svelte";
 	import PosterImage from "@/lib/content/PosterImage.svelte";
 	import WatchedDeleteBtn from "@/lib/content/WatchedDeleteBtn.svelte";
+	import Genres from "@/lib/content/Genres.svelte";
+	import ExpandableText from "@/lib/content/ExpandableText.svelte";
+	import { activityRemovedHook } from "@/lib/activity/activity";
+	import Activity from "@/lib/activity/Activity.svelte";
 
 	let { data } = $props();
 
 	let book: Media | undefined = $state();
-	let pageError: Error | undefined = $state();
+	let pageError: unknown | undefined = $state();
+	let coverSrc: string | undefined = $derived.by(() => {
+		const base = "https://covers.openlibrary.org/w/id/";
+		if (book?.extPosterPath) {
+			return base + book.extPosterPath + "-L.jpg";
+		}
+	});
 
 	$effect(() => {
 		(async () => {
@@ -32,17 +40,8 @@
 				if (!data.bookId) {
 					return;
 				}
-				const resp = (
-					await req.get<Media>(`/book/${data.bookId}`, {
-						params: { region: store.userSettings?.country },
-					})
-				);
-				if (resp) {
-					book = resp;
-				} else {
-					book = undefined;
-				}
-			} catch (err: any) {
+				book = await req.get<Media>(`/book/${data.bookId}`);
+			} catch (err) {
 				book = undefined;
 				pageError = err;
 			}
@@ -88,15 +87,15 @@
 {:else if !book}
 	<Spinner />
 {:else if Object.keys(book).length > 0}
-	{#if book?.extBackdropPath}
-		<PageBackdrop src={book.extBackdropPath} />
+	{#if coverSrc}
+		<PageBackdrop src={coverSrc} coverUpBadBackdrop={true} />
 	{/if}
 	<div>
 		<div class="content">
 			<div class="details-wrap">
 				<div class="details-container">
-					{#if book?.extPosterPath}
-						<PosterImage src={`https://covers.openlibrary.org/w/olid/${book.extPosterPath}-M.jpg`} />
+					{#if coverSrc}
+						<PosterImage src={coverSrc} />
 					{/if}
 
 					<div class="details">
@@ -111,18 +110,21 @@
 						/>
 
 						<span class="quick-info">
-							{#if book.genres && book.genres?.length > 0}
-								<div>
-									{#each book.genres as g, i}
-										<span>
-											{g.name}{i !== book.genres.length - 1 ? ", " : ""}
-										</span>
-									{/each}
-								</div>
+							{#if book.authors && book.authors.length === 1}
+								{@const a = book.authors[0]}
+								<a
+									href={`https://openlibrary.org/authors/${a.id}`}
+									rel="external"
+									target="_blank"
+								>
+									{a.name}
+								</a>
 							{/if}
+
+							<Genres genres={book.genres} />
 						</span>
 
-						<div style="margin-bottom: 18px;">{@html book.summary}</div>
+						<ExpandableText text={book.summary} style="margin-bottom: 18px;" />
 
 						<div class="btns">
 							{#if book.watched}
@@ -156,19 +158,18 @@
 							{/if}
 						</div>
 
-						{#if book.providers}
-							<ProvidersList
-								providers={book.providers}
-								fullListLink={book.providersFullListLink}
-								fullListLinkText="JustWatch"
-							/>
-						{/if}
+						<ProvidersList
+							providers={book.providers}
+							fullListLink={book.homepage}
+							fullListLinkText="OpenLibrary"
+						/>
 					</div>
 				</div>
 			</div>
 
 			<MyReview
 				watched={book.watched}
+				type="book"
 				contentTitle={book.name}
 				onRatingChanged={(n) => contentChanged(undefined, n)}
 				onStatusChanged={(n) => contentChanged(n)}
@@ -185,13 +186,13 @@
 
 			{#if book.authors?.length > 0}
 				<HorizontalList title="Authors">
-					{#each book.authors as author}
+					{#each book.authors as author (author.id)}
 						<PersonPoster
 							id={author.id}
 							name={author.name}
 							path={undefined}
 							zoomOnHover={false}
-							mediaType={MediaTypeE.olBookAuthor}
+							useOpenLibrary={true}
 						/>
 					{/each}
 				</HorizontalList>
@@ -202,7 +203,11 @@
 			{/if}
 
 			{#if book.watched}
-				<Activity bind:activity={book.watched.activity} />
+				<Activity
+					activity={book.watched.activity}
+					type="book"
+					onRemoved={(a) => activityRemovedHook(book?.watched, a)}
+				/>
 			{/if}
 		</div>
 	</div>
@@ -222,6 +227,10 @@
 				display: flex;
 				gap: 10px;
 				margin-bottom: 8px;
+
+				a {
+					color: white;
+				}
 			}
 
 			.btns {

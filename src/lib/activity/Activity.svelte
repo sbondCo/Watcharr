@@ -1,20 +1,27 @@
 <script lang="ts">
-	import { type Activity, ActivityCreatedBy } from "@/types";
+	import {
+		type Activity,
+		ActivityCreatedBy,
+		type SupportedMedia,
+		type WatchedStatus,
+	} from "@/types";
 	import {
 		getOrdinalSuffix,
 		months,
 		seasonAndEpToReadable,
+		statusToReadable,
 	} from "../util/helpers";
 	import ActivityEditor from "./ActivityEditor.svelte";
 	import ActivityIcon from "./ActivityIcon.svelte";
-	import CountBadge from "../generic/CountBadge.svelte";
+	import CountBadge from "@/lib/generic/CountBadge.svelte";
 
 	interface Props {
 		activity: Activity[] | undefined;
+		type: SupportedMedia;
 		onRemoved: (activity: Activity) => void;
 	}
 
-	let { activity = undefined, onRemoved }: Props = $props();
+	let { activity = undefined, type, onRemoved }: Props = $props();
 
 	let clickedActivity: Activity | undefined = $state();
 	let groupedActivities: { [index: string]: Activity[] } = $derived(
@@ -22,14 +29,25 @@
 	);
 	let count = $derived(activity ? activity.length : 0);
 
+	function printableStatus(status: string) {
+		try {
+			return toFullTitleCase(statusToReadable(status as WatchedStatus, type));
+		} catch (err) {
+			console.error("printableStatus: Failed!", status, err);
+			return status;
+		}
+	}
+
 	function getMsg(a: Activity) {
 		switch (a?.type) {
 			case "ADDED_WATCHED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `Added to Watched List${data?.status ? ` as ${toFullTitleCase(data.status)}` : ""}${
-						data?.rating ? ` with ${data.rating} Stars` : ""
-					}`;
+					const status = data?.status
+						? ` as ${printableStatus(data.status)}`
+						: "";
+					const rating = data?.rating ? ` with ${data.rating} Stars` : "";
+					return `Added to Watched List${status}${rating}`;
 				}
 				return "Added to Watched List";
 			case "REMOVED_WATCHED":
@@ -46,7 +64,7 @@
 						const data = JSON.parse(a.data);
 						status = data.status;
 					}
-					return `Status Changed to ${toFullTitleCase(status)}`;
+					return `Status Changed to ${printableStatus(status)}`;
 				}
 				return "Status Changed";
 			case "THOUGHTS_CHANGED":
@@ -68,7 +86,7 @@
 			case "SEASON_ADDED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `Season ${data.season} Added as ${toFullTitleCase(data.status)}`;
+					return `Season ${data.season} Added as ${printableStatus(data.status)}`;
 				}
 				return "Season Added";
 			case "SEASON_RATING_CHANGED":
@@ -80,7 +98,7 @@
 			case "SEASON_STATUS_CHANGED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `Changed Season ${data.season} Status to ${toFullTitleCase(data.status)}`;
+					return `Changed Season ${data.season} Status to ${printableStatus(data.status)}`;
 				}
 				return "Season Status Changed";
 			case "SEASON_REMOVED":
@@ -92,7 +110,7 @@
 			case "EPISODE_ADDED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `${seasonAndEpToReadable(data.season, data.episode)} Added ${data.status ? `as ${toFullTitleCase(data.status)}` : data.rating ? `with Rating ${data.rating}` : ""}`;
+					return `${seasonAndEpToReadable(data.season, data.episode)} Added ${data.status ? `as ${printableStatus(data.status)}` : data.rating ? `with Rating ${data.rating}` : ""}`;
 				}
 				return "Episode Added";
 			case "EPISODE_RATING_CHANGED":
@@ -104,7 +122,7 @@
 			case "EPISODE_STATUS_CHANGED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `${seasonAndEpToReadable(data.season, data.episode)} Status Changed to ${toFullTitleCase(data.status)}`;
+					return `${seasonAndEpToReadable(data.season, data.episode)} Status Changed to ${printableStatus(data.status)}`;
 				}
 				return "Episode Status Changed";
 			case "EPISODE_REMOVED":
@@ -228,7 +246,7 @@
 							<ActivityIcon icon="plex" tooltipText="Plex Import" />
 						{/if}
 						{#if a.countAsPlay}
-							<ActivityIcon icon="play" tooltipText="Counts as a Play." />
+							<ActivityIcon icon="play" tooltipText="Counts as a completion." />
 						{/if}
 					</li>
 				{/each}

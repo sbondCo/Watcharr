@@ -230,7 +230,7 @@ func main() {
 	br := router.NewBaseRouter(db, api, cfg)
 
 	tmdbService := tmdb.NewTMDB(cfg.TMDB_KEY, cfg.TMDB_READ_ACCESS_TOKEN)
-	openLibrary := openlibrary.NewOpenLibrary()
+	openLibraryService := openlibrary.New()
 
 	contentService := content.NewService(db, tmdbService)
 	tmdbService.AddContentProvider(contentService)
@@ -242,7 +242,7 @@ func main() {
 	userManageService := user.NewManageService(db)
 	gameService := game.NewService(db, &br.Cfg.TWITCH)
 	tagService := tag.NewService(db)
-	bookService := book.NewService(db, &openLibrary)
+	bookService := book.NewService(db, openLibraryService)
 	watchedService := watched.NewService(
 		db,
 		contentService,
@@ -291,7 +291,13 @@ func main() {
 	featureService := feature.NewService(cfg)
 	profileService := profile.NewService(db)
 	followService := follow.NewService(db)
-	searchService := search.NewService(db, br.Cfg, tmdbService, watchedService)
+	searchService := search.NewService(
+		db,
+		br.Cfg,
+		tmdbService,
+		openLibraryService,
+		watchedService,
+	)
 	discoverService := discover.NewService(db, br.Cfg, tmdbService)
 	importService := imprt.NewService(
 		db,

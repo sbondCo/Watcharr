@@ -178,7 +178,7 @@ type WatchedAddRequest struct {
 	// ID of content from igdb (if ContentType is game).
 	IGDBID int `json:"igdbId"`
 	// OpenLibrary ID (if ContentType is book).
-	OLID string `json:"olid"`
+	OLID string `json:"olId"`
 
 	Status   entity.WatchedStatus `json:"status"`
 	Rating   float64              `json:"rating" binding:"max=10"`

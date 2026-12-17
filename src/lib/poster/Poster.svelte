@@ -5,6 +5,7 @@
 		type Media,
 		MediaTypeE,
 		type SupportedMedia,
+		getSupportedMediaFromMedia,
 	} from "@/types";
 	import {
 		calculateTransformOrigin,
@@ -105,8 +106,8 @@
 				id = media.ids.igdb;
 				type = "game";
 				break;
-			case MediaTypeE.olBook:
-				id = media.ids.olid;
+			case MediaTypeE.olWork:
+				id = media.ids.ol;
 				type = "book";
 				break;
 			default:
@@ -140,8 +141,8 @@
 			} else {
 				return `https://image.tmdb.org/t/p/w500${media.extPosterPath}`;
 			}
-		} else if (media.type == MediaTypeE.olBook) {
-			return `https://covers.openlibrary.org/w/olid/${media.extPosterPath}-M.jpg`;
+		} else if (media.type == MediaTypeE.olWork) {
+			return `https://covers.openlibrary.org/w/id/${media.extPosterPath}-L.jpg`;
 		} else if (media.type == MediaTypeE.igdbGame) {
 			return `https://images.igdb.com/igdb/image/upload/t_cover_big/${media.extPosterPath}.jpg`;
 		}
@@ -404,6 +405,7 @@
 						status={watched?.status}
 						{handleStatusClick}
 						{disableInteraction}
+						type={getSupportedMediaFromMedia(media) || "movie"}
 					/>
 				</div>
 			{/if}

@@ -2,34 +2,45 @@ package entity
 
 import (
 	"time"
+
+	"github.com/sbondCo/Watcharr/database/dbmodel"
 )
 
+// Storing Works (not editions).
 type Book struct {
-	ID int `json:"id" gorm:"primaryKey;autoIncrement"`
+	dbmodel.GormModel
 
-	// open library ID of the book
-	OLID string `json:"olid" gorm:"uniqueIndex"`
+	OLID string `gorm:"uniqueIndex;not null"`
 
-	// List of edition ISBNs, separated by "|"
-	ISBN          string  `json:"isbn"`
-	Title         string  `json:"title"`
-	Storyline     string  `json:"storyline"`
-	RatingAverage float64 `json:"ratingAverage"`
-	RatingCount   int     `json:"ratingCount"`
-	// list of genres, separated by "|"
-	Genres string `json:"genres"`
+	Title         string
+	Description   string
+	RatingAverage float64
+	RatingCount   uint
+	Authors       []BookAuthor `gorm:"serializer:json"`
 
-	// TODO: proper database normalization? or just keep it this way, because it's also done this way at other places
-
-	// list of author names, separated by "|"
-	AuthorNames string `json:"authorNames"`
-	// list of author IDs (same order as author names), separated by "|"
-	AuthorIDs string `json:"authorIds"`
+	// List separated by "|"
+	Subjects string
 
 	// optional properties
-	ReleaseDate *time.Time `json:"releaseDate"`
 
-	// ID to poster image row (cached game cover)
-	CoverID *uint  `json:"-"`
-	Cover   *Image `json:"cover,omitempty"`
+	ReleaseDate *time.Time
+
+	// The ID of work cover on OpenLibrary.
+	// OL returns many, I don't think its necessary to store all of them, just
+	// the first.
+	OLCoverID *int
+	// ID to poster image row (cached book cover)
+	CoverID *uint
+	Cover   *Image
+}
+
+// Used for storing Authors in the books table in json.
+// Using json because we currently only need to store this and read it to return
+// to user (no extra processing, etc).
+// If we need to move this data to another table, I may suggest a combined
+// "peoples" table that can handle people from any media db (tmdb[when needed],
+// ol, etc), so its more useful. For now, not bothering,
+type BookAuthor struct {
+	OLID string `json:"o"`
+	Name string `json:"n"`
 }

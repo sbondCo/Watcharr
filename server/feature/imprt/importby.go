@@ -3,6 +3,7 @@ package imprt
 import (
 	"errors"
 	"log/slog"
+	"strconv"
 	"strings"
 
 	"github.com/sbondCo/Watcharr/database/entity"
@@ -167,7 +168,7 @@ func (s *Service) importWithIMDBID(
 				// Handle episodes differently.
 				// Clients must import tv episodes last so that the actual show can be imported first
 				// will fail if watched entry isn't imported first or already exists (we won't make it here).
-				w, e := s.wp.GetWatchedItemByTmdbId(userId, uint(onlyResult.ShowId), "tv")
+				w, e := s.wp.GetWatchedItemByTmdbId(userId, strconv.Itoa(onlyResult.ShowId), "tv")
 				if e != nil {
 					slog.Error("import: imdb match: Failed to add watched episode (failed to find watched item, it must exist!).", "rq", ar, "error", err)
 					return domain.ImportResponse{Type: domain.IMPORT_FAILED}, nil

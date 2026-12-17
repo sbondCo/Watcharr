@@ -1,11 +1,12 @@
 <script lang="ts">
-	import type { Watched, WatchedStatus } from "@/types";
+	import type { SupportedMedia, Watched, WatchedStatus } from "@/types";
 	import Rating from "../rating/Rating.svelte";
 	import Status from "../Status.svelte";
 	import MyThoughts from "./MyThoughts.svelte";
 
 	interface Props {
 		watched?: Watched;
+		type: SupportedMedia;
 		contentTitle?: string;
 		onRatingChanged: (newRating: number) => Promise<boolean>;
 		onStatusChanged: (newStatus: WatchedStatus) => Promise<boolean>;
@@ -14,16 +15,30 @@
 
 	let {
 		watched,
+		type,
 		contentTitle,
 		onRatingChanged,
 		onStatusChanged,
 		onThoughtsChanged,
 	}: Props = $props();
+
+	function playsText(plural: boolean) {
+		if (type === "book") {
+			if (plural) {
+				return "Reads";
+			}
+			return "Read";
+		}
+		if (plural) {
+			return "Plays";
+		}
+		return "Play";
+	}
 </script>
 
 <div class="review">
 	<Rating rating={watched?.rating} onChange={onRatingChanged} />
-	<Status status={watched?.status} onChange={onStatusChanged} />
+	<Status {type} status={watched?.status} onChange={onStatusChanged} />
 	{#if watched}
 		<MyThoughts
 			{contentTitle}
@@ -33,7 +48,7 @@
 		{#if typeof watched.plays == "number" && watched.plays > 0}
 			<div>
 				{watched.plays}
-				{watched.plays > 1 ? "Plays" : "Play"}
+				{playsText(watched.plays > 1)}
 			</div>
 		{/if}
 	{/if}

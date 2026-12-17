@@ -1,46 +1,48 @@
 <script lang="ts">
-import { goto } from "$app/navigation";
-import { resolve } from "$app/paths";
-import { addClassToParent, calculateTransformOrigin } from "@/lib/util/helpers";
-import { MediaTypeE } from "@/types";
+	import { goto } from "$app/navigation";
+	import { resolve } from "$app/paths";
+	import {
+		addClassToParent,
+		calculateTransformOrigin,
+	} from "@/lib/util/helpers";
 
-interface Props {
-	id: string | number | undefined;
-	name: string | undefined;
-	path: string | undefined;
-	role?: string | undefined;
-	zoomOnHover?: boolean;
-	mediaType?: MediaTypeE;
-}
-
-let {
-	id,
-	name,
-	path,
-	role = undefined,
-	zoomOnHover = true,
-	mediaType = MediaTypeE.tmdbPerson,
-}: Props = $props();
-
-const poster = $derived.by(() => {
-	if (!id) return undefined;
-
-	switch (mediaType) {
-		case MediaTypeE.tmdbPerson: return `https://image.tmdb.org/t/p/w300_and_h450_bestv2${path}`;
-		case MediaTypeE.olBookAuthor: return `https://covers.openlibrary.org/a/olid/${id}-M.jpg`;
-		default: return undefined;
+	interface Props {
+		id: string | number | undefined;
+		name: string | undefined;
+		path: string | undefined;
+		role?: string | undefined;
+		zoomOnHover?: boolean;
+		/**
+		 * Solution for using OpenLibrary for cover, probably would
+		 * be good to refactor this at some point, especially when
+		 * we need to support more than two 'modes'.
+		 */
+		useOpenLibrary?: boolean;
 	}
-})
 
-const link = $derived.by(() => {
-	if (!id) return undefined;
+	let {
+		id,
+		name,
+		path,
+		role = undefined,
+		zoomOnHover = true,
+		useOpenLibrary = false,
+	}: Props = $props();
 
-	switch (mediaType) {
-		case MediaTypeE.tmdbPerson: return `/person/${id}`
-		case MediaTypeE.olBookAuthor: return `/book/author/${id}`
-		default: return undefined;
-	}
-})
+	const poster = $derived.by(() => {
+		if (!id) return undefined;
+		if (useOpenLibrary) {
+			return `https://covers.openlibrary.org/a/olid/${id}-L.jpg`;
+		}
+		return `https://image.tmdb.org/t/p/w300_and_h450_bestv2${path}`;
+	});
+	const link = $derived.by(() => {
+		if (!id) return undefined;
+		if (useOpenLibrary) {
+			return `/person?id=${id}&from=ol` as `/person`;
+		}
+		return `/person?id=${id}&from=tmdb` as `/person`;
+	});
 </script>
 
 <!-- Quick fix to ignore error, should be fixed -->
@@ -108,6 +110,8 @@ const link = $derived.by(() => {
 		img {
 			width: 100%;
 			height: 100%;
+			/* For dbs with non-standard image sizes (eg: OL), this is important. */
+			object-fit: cover;
 		}
 
 		&.img-loaded .img-loader,

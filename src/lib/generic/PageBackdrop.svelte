@@ -1,14 +1,24 @@
 <script lang="ts">
 	interface Props {
 		src: string;
+		/**
+		 * Simple fix for low res images being used as the backdrop.
+		 * Currently this is the case for OpenLibrary book support since we
+		 * reuse the cover image, which isn't high res so we "cover up" its
+		 * pixelation with some styling.
+		 * NOTE: We could potentially extend this support by dropping this prop
+		 * and checking the actual image dimensions/resolution when it loads, if
+		 * its too low then automatically adding the cover up styles.
+		 */
+		coverUpBadBackdrop?: boolean;
 	}
 
-	let { src }: Props = $props();
+	let { src, coverUpBadBackdrop = false }: Props = $props();
 
 	let backdropLoaded = $state(false);
 </script>
 
-<div class="backdrop">
+<div class="backdrop" class:coverUpBadBackdrop>
 	<img
 		{src}
 		alt=""
@@ -63,5 +73,9 @@
 			/* I stole this gradient from letterboxd!!! IM SO SORRY IT JUST LOOKED TOO AMAZING WAAAAAGHGHHH */
 			background-image: $blended-mask;
 		}
+	}
+
+	div.coverUpBadBackdrop {
+		filter: blur(7px);
 	}
 </style>

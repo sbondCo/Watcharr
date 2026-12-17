@@ -12,6 +12,8 @@ import (
 
 	"github.com/sbondCo/Watcharr/database/entity"
 	"github.com/sbondCo/Watcharr/util"
+	"github.com/sbondCo/Watcharr/util/rating"
+	"github.com/sbondCo/Watcharr/util/termwhitelist"
 )
 
 type MediaType string
@@ -23,8 +25,7 @@ const (
 
 	MediaTypeIGDBGame MediaType = "igdb_game"
 
-	MediaTypeOLBook       MediaType = "ol_book"
-	MediaTypeOLBookAuthor MediaType = "ol_book_author"
+	MediaTypeOLWork MediaType = "ol_work"
 )
 
 type Media struct {
@@ -105,24 +106,17 @@ type Media struct {
 	Authors []MediaPerson `json:"authors,omitempty"`
 }
 
-func (t Media) GetId() int {
+func (t Media) GetId() string {
 	switch t.Type {
 	case MediaTypeTMDBMovie,
 		MediaTypeTMDBShow:
-		return t.IDs.TMDB
+		return strconv.Itoa(t.IDs.TMDB)
 	case MediaTypeIGDBGame:
-		return t.IDs.IGDB
-	case MediaTypeOLBook:
-		// OL12345W -> 12345 (for compatibility with existing APIs)
-		// in the future, if other book providers will be added, GetId likely
-		// has to be refactored to return a string instead
-		id, err := strconv.Atoi(t.IDs.OLID[2 : len(t.IDs.OLID)-1])
-		if err != nil {
-			return -99
-		}
-		return id
+		return strconv.Itoa(t.IDs.IGDB)
+	case MediaTypeOLWork:
+		return t.IDs.OL
 	}
-	return -99
+	return ""
 }
 
 // If this changes, verify all use cases still make sense!
@@ -134,7 +128,7 @@ func (t Media) GetMediaType() util.SupportedMedia {
 		return util.SupportedMediaShow
 	case MediaTypeIGDBGame:
 		return util.SupportedMediaGame
-	case MediaTypeOLBook:
+	case MediaTypeOLWork:
 		return util.SupportedMediaBook
 	}
 	// Unsupported...
@@ -156,14 +150,14 @@ type MediaIDs struct {
 	// For igdb data
 	IGDB int `json:"igdb,omitempty"`
 
-	// For book data
-	OLID     string `json:"olid,omitempty"`
-	OLAuthor string `json:"olAuthor,omitempty"`
+	// For OpenLibrary data
+	OL string `json:"ol,omitempty"`
 }
 
 type MediaGenre struct {
 	// ID of the genre on the external database.
-	ID uint `json:"id,omitempty"`
+	// Normalized to strings.
+	ID string `json:"id,omitempty"`
 	// Name of genre.
 	Name string `json:"name,omitempty"`
 }
@@ -228,10 +222,6 @@ func NewMediaFromContent(c *entity.Content) Media {
 
 // Converter for Game entity to Media
 func NewMediaFromGame(c *entity.Game) Media {
-	var genres []MediaGenre
-	for genre := range strings.SplitSeq(c.Genres, "|") {
-		genres = append(genres, MediaGenre{Name: genre})
-	}
 	m := Media{
 		IDs: MediaIDs{
 			IGDB: c.IgdbID,
@@ -243,10 +233,12 @@ func NewMediaFromGame(c *entity.Game) Media {
 		ExtPosterPath: c.CoverID,
 		Rating:        uint(c.Rating),
 		RatingCount:   uint(c.RatingCount),
-		Genres:        genres,
 	}
 	if c.ReleaseDate != nil {
 		m.ReleaseDate = *c.ReleaseDate
+	}
+	for genre := range strings.SplitSeq(c.Genres, "|") {
+		m.Genres = append(m.Genres, MediaGenre{Name: genre})
 	}
 	return m
 }
@@ -255,31 +247,32 @@ func NewMediaFromGame(c *entity.Game) Media {
 func NewMediaFromBook(c *entity.Book) Media {
 	m := Media{
 		IDs: MediaIDs{
-			OLID: c.OLID,
+			OL: c.OLID,
 		},
-		Type:          MediaTypeOLBook,
-		Name:          c.Title,
-		Summary:       c.Storyline,
-		Poster:        c.Cover,
-		ExtPosterPath: c.OLID,
-		Rating:        uint(c.RatingAverage),
-		RatingCount:   uint(c.RatingCount),
+		Type:        MediaTypeOLWork,
+		Name:        c.Title,
+		Summary:     c.Description,
+		Poster:      c.Cover,
+		Rating:      uint(rating.Of5to100(c.RatingAverage)),
+		RatingCount: uint(c.RatingCount),
+	}
+	if c.OLCoverID != nil {
+		m.ExtPosterPath = strconv.Itoa(*c.OLCoverID)
 	}
 	if c.ReleaseDate != nil {
 		m.ReleaseDate = *c.ReleaseDate
 	}
-
-	if c.AuthorIDs != "" && c.AuthorNames != "" {
-		// append list of book authors
-		idsSplit := strings.Split(c.AuthorIDs, "|")
-		namesSplit := strings.Split(c.AuthorNames, "|")
-		for i := range idsSplit {
-			m.Authors = append(m.Authors, MediaPerson{
-				ID:   idsSplit[i],
-				Name: namesSplit[i],
-			})
-		}
+	for _, v := range termwhitelist.BookOnlyGenres(strings.Split(c.Subjects, "|")) {
+		m.Genres = append(m.Genres, MediaGenre{
+			ID:   strings.ReplaceAll(v, " ", "_"),
+			Name: v,
+		})
 	}
-
+	for _, v := range c.Authors {
+		m.Authors = append(m.Authors, MediaPerson{
+			ID:   v.OLID,
+			Name: v.Name,
+		})
+	}
 	return m
 }

@@ -14,8 +14,7 @@ import (
 )
 
 type WatchedProvider interface {
-	UpdateWatchedLastViewedSeason(userId uint, id uint, seasonNum int) error
-	GetWatchedItemBySupportedMediaId(userId uint, id uint, t util.SupportedMedia) (entity.Watched, error)
+	GetWatchedItemBySupportedMediaId(userId uint, id string, t util.SupportedMedia) (entity.Watched, error)
 	GetWatchedItemsBySupportedMediaIds(userId uint, c []addedtocontent.IdToTypePair) ([]entity.Watched, error)
 }
 
@@ -34,15 +33,18 @@ func NewRouter(br *router.BaseRouter, service *Service, watchedProvider WatchedP
 }
 
 func (r *Router) AddRoutes() {
-	bookRouter := r.br.Router.Group("/book").Use(authmiddleware.AuthRequired(nil, r.br.Cfg))
+	bookRouter := r.br.Router.Group("/book").
+		Use(authmiddleware.AuthRequired(r.br.Cfg))
 
-	// book details for book page
-	bookRouter.GET("/:id", r.GetBookDetails)
-	bookRouter.GET("/author/:id", r.GetAuthorDetails)
-	bookRouter.GET("/author/:id/credits", r.GetAuthorCredits)
+	// Get Work details
+	bookRouter.GET("/:id", r.GetWorkDetails)
+	// Get author details
+	bookRouter.GET("/author/:id", r.GetAuthor)
+	// Get author Works.
+	bookRouter.GET("/author/:id/works", r.GetAuthorWorks)
 }
 
-func (r *Router) GetBookDetails(c *gin.Context) {
+func (r *Router) GetWorkDetails(c *gin.Context) {
 	userId := c.MustGet("userId").(uint)
 
 	if c.Param("id") == "" {
@@ -50,12 +52,12 @@ func (r *Router) GetBookDetails(c *gin.Context) {
 		return
 	}
 
-	content, err := r.service.openLibrary.GetBookDetails(c.Param("id"))
+	content, err := r.service.openLibrary.Work(c.Param("id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: err.Error()})
 		return
 	}
-	contentAsMedia := domain.NewMediaFromBook(&content)
+	contentAsMedia := content.AsMedia()
 	if err := addedtocontent.AddSingularAndList(
 		r.watchedProvider,
 		userId,
@@ -82,39 +84,52 @@ func (r *Router) GetBookDetails(c *gin.Context) {
 	c.JSON(http.StatusOK, contentAsMedia)
 }
 
-func (r *Router) GetAuthorDetails(c *gin.Context) {
+func (r *Router) GetAuthor(c *gin.Context) {
 	if c.Param("id") == "" {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: "an id was not provided"})
 		return
 	}
 
-	content, err := r.service.openLibrary.GetAuthorDetails(c.Param("id"))
+	content, err := r.service.openLibrary.Author(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: err.Error()})
+		c.JSON(http.StatusInternalServerError, router.ErrorResponse{Error: "request failed"})
 		return
 	}
 	contentAsMedia := content.AsPersonDetailsResponse()
 	c.JSON(http.StatusOK, contentAsMedia)
 }
 
-func (r *Router) GetAuthorCredits(c *gin.Context) {
+func (r *Router) GetAuthorWorks(c *gin.Context) {
+	userId := c.MustGet("userId").(uint)
 	if c.Param("id") == "" {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: "an id was not provided"})
 		return
 	}
 
-	content, err := r.service.openLibrary.GetAuthorCredits(c.Param("id"))
+	works, err := r.service.openLibrary.AuthorWorks(c.Param("id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: err.Error()})
 		return
 	}
 
-	var booksAsMedia []domain.Media
-	for _, book := range content {
-		booksAsMedia = append(booksAsMedia, domain.NewMediaFromBook(&book))
+	resp := domain.PersonCreditsResponse{}
+	for i := range works.Entries {
+		resp.Credits = append(resp.Credits, works.Entries[i].AsMedia())
 	}
-
-	c.JSON(http.StatusOK, domain.PersonCreditsResponse{
-		Credits: booksAsMedia,
-	})
+	if err := addedtocontent.AddList(
+		r.watchedProvider,
+		userId,
+		resp.Credits,
+		func(i int, w *entity.Watched) {
+			resp.Credits[i].Watched = domain.NewWatchedDtoForLists(w)
+		},
+	); err != nil {
+		slog.Error("GetAuthorWorks: Failed to add watched!", "error", err)
+		c.JSON(
+			http.StatusInternalServerError,
+			router.ErrorResponse{Error: "failed to add watched data to response"},
+		)
+		return
+	}
+	c.JSON(http.StatusOK, resp)
 }

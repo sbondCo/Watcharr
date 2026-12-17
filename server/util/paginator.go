@@ -7,6 +7,11 @@ import (
 	"gorm.io/gorm"
 )
 
+// Calculate total page count from limit `l` and results `r`.
+func CalcPageCount(l, r int) int {
+	return int(math.Ceil(float64(r) / float64(l)))
+}
+
 // Parameters that the paginator uses to
 // know what to return.
 type PaginationParams struct {
@@ -41,7 +46,7 @@ func (r *PaginationResponse[T, U]) Finished(p PaginationParams) {
 	r.PaginationParams = p
 
 	if r.TotalResults != 0 && r.Limit != 0 {
-		r.TotalPages = int(math.Ceil(float64(r.TotalResults) / float64(r.Limit)))
+		r.TotalPages = CalcPageCount(r.Limit, int(r.TotalResults))
 	} else {
 		slog.Warn(
 			"PaginationResponse->Finished: TotalPages not calculated.",
