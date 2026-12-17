@@ -113,8 +113,8 @@ func (r *Router) GetAuthorWorks(c *gin.Context) {
 	}
 
 	resp := domain.PersonCreditsResponse{}
-	for i := range works.Entries {
-		resp.Credits = append(resp.Credits, works.Entries[i].AsMedia())
+	for i := range works.Docs {
+		resp.Credits = append(resp.Credits, works.Docs[i].AsMedia())
 	}
 	if err := addedtocontent.AddList(
 		r.watchedProvider,

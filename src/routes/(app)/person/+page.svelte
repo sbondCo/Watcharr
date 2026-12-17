@@ -242,8 +242,13 @@
 		}
 	}
 
+	/**
+	 * NOTE: We should probably be moving sorting to server at some point.
+	 */
 	function sortCredits(sortOption: string) {
 		if (!credits || !credits.credits) return;
+		// Not supported for OL.
+		if (pFrom === PersonFrom.OL) return;
 		switch (sortOption) {
 			case "Vote count":
 				credits.credits.sort(

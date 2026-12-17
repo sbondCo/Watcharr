@@ -28,7 +28,6 @@ type SearchResponseBook struct {
 	Title            string   `json:"title"`
 	AuthorKey        []string `json:"author_key"`
 	AuthorName       []string `json:"author_name"`
-	Isbn             []string `json:"isbn"`
 	FirstPublishYear int      `json:"first_publish_year"`
 	RatingsAverage   float64  `json:"ratings_average"`
 	RatingsCount     uint     `json:"ratings_count"`
@@ -216,9 +215,4 @@ func (t *AuthorResponse) AsPersonDetailsResponse() domain.PersonDetailsResponse 
 	}
 
 	return m
-}
-
-type AuthorWorksResponse struct {
-	Size    int            `json:"size"`
-	Entries []WorkResponse `json:"entries"`
 }

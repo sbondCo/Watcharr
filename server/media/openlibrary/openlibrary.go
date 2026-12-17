@@ -23,7 +23,6 @@ var Store = gocache.New(time.Hour*24, time.Minute)
 const (
 	// see https://openlibrary.org/dev/docs/api/covers
 	CoverBaseUrl string = "https://covers.openlibrary.org"
-	pageLimit    int    = 40
 )
 
 type OpenLibrary struct{}
@@ -88,17 +87,29 @@ func (o *OpenLibrary) apiRequest(ep string, p map[string]string, resp interface{
 }
 
 type SearchOptions struct {
+	// Search term.
 	Query string
-	Page  int
+	// Author OLID to filter by.
+	AuthorKey string
+	// Sort. See OL source, look for `sorts` var:
+	// https://github.com/internetarchive/openlibrary/blob/master/openlibrary/plugins/worksearch/schemes/works.py#L171
+	Sort string
+	// Page to load.
+	Page int
+	// Page limit.
+	PageLimit int
 }
 
 func (so *SearchOptions) Valid() bool {
-	if so.Query == "" {
-		// A query is necessary!
+	if so.Query == "" && so.AuthorKey == "" {
+		// A query of some form is necessary!
 		return false
 	}
 	if so.Page == 0 {
 		so.Page = 1
+	}
+	if so.PageLimit == 0 {
+		so.PageLimit = 40
 	}
 	return true
 }
@@ -113,22 +124,31 @@ func (o *OpenLibrary) Search(so SearchOptions) (SearchResponse, error) {
 	if !so.Valid() {
 		return *resp, errors.New("request is invalid")
 	}
-	cacheKey := cache.CreateCacheKey("Search", so.Query, so.Page)
+	cacheKey := cache.CreateCacheKey("Search",
+		so.Query, so.AuthorKey, so.Sort, so.Page, so.PageLimit)
 	if cache.GetCache(Store, cacheKey, &resp) {
 		slog.Debug("Search: Returning cache.")
 		return *resp, nil
 	}
 	p := map[string]string{
-		"q": so.Query,
-		"fields": "key,author_key,author_name,isbn,first_publish_year," +
-			"title,ratings_average,ratings_count,cover_i",
+		"fields": "key,author_key,author_name,first_publish_year,title," +
+			"ratings_average,ratings_count,cover_i",
 		"page":  strconv.Itoa(so.Page),
-		"limit": strconv.Itoa(pageLimit),
+		"limit": strconv.Itoa(so.PageLimit),
+	}
+	if so.Query != "" {
+		p["q"] = so.Query
+	}
+	if so.AuthorKey != "" {
+		p["author_key"] = so.AuthorKey
+	}
+	if so.Sort != "" {
+		p["sort"] = so.Sort
 	}
 	if err := o.apiRequest("/search.json", p, resp); err != nil {
 		return SearchResponse{}, err
 	}
-	resp.TotalPages = util.CalcPageCount(pageLimit, resp.Found)
+	resp.TotalPages = util.CalcPageCount(so.PageLimit, resp.Found)
 	Store.Set(cacheKey, resp, time.Hour*24)
 	return *resp, nil
 }
@@ -187,20 +207,12 @@ func (o *OpenLibrary) Author(id string) (AuthorResponse, error) {
 	return *resp, nil
 }
 
-func (o *OpenLibrary) AuthorWorks(id string) (AuthorWorksResponse, error) {
-	resp := new(AuthorWorksResponse)
-	cacheKey := cache.CreateCacheKey("AuthorWorks", id)
-	if cache.GetCache(Store, cacheKey, &resp) {
-		slog.Debug("AuthorWorks: Returning cache.")
-		return *resp, nil
-	}
-	path := fmt.Sprintf("/authors/%s/works.json", id)
-	// TODO, I think 1000 is way more than any author would have? May be better
-	// to support pagination later.
-	p := map[string]string{"limit": "1000"}
-	if err := o.apiRequest(path, p, resp); err != nil {
-		return *resp, err
-	}
-	Store.Set(cacheKey, resp, time.Hour*24)
-	return *resp, nil
+// Get authors works.
+// We use the Search API because it supports more options (sort) compared to the
+// Authors Works API. We lose the descriptions, but it's a worthy tradeoff for
+// properly ordered results.
+func (o *OpenLibrary) AuthorWorks(id string) (SearchResponse, error) {
+	// TODO At some point, might be worth adding pagination instead of loading
+	// everything at once.
+	return o.Search(SearchOptions{AuthorKey: id, Sort: "editions", PageLimit: 1000})
 }
