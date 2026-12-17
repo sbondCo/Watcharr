@@ -303,7 +303,7 @@
 			{#if credits?.credits && credits?.credits?.length > 0}
 				<div class="control-bar">
 					<div class="title">
-						<h2>Credits</h2>
+						<h2>{pFrom === PersonFrom.OL ? "Works" : "Credits"}</h2>
 						<CountBadge count={credits.credits.length} />
 					</div>
 					<div class="listFilter">
