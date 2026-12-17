@@ -59,10 +59,11 @@ export type Icon =
 	| "tag"
 	| "ticket"
 	| "lock-closed"
-	| "github"
+	| "git-branch"
 	| "website"
 	| "tmdb"
 	| "igdb"
+	| "openlibrary"
 	| "book";
 
 export type Theme = "light" | "dark" | "system";
