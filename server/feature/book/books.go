@@ -93,15 +93,16 @@ func (s *Service) cache(
 ) (entity.Book, error) {
 	slog.Debug("cache", "book_details", w)
 
-	coverID := w.FirstCoverID()
 	c := entity.Book{
 		OLID:          w.ID(),
 		Title:         w.Title,
 		Description:   string(w.Description),
 		RatingAverage: w.Search.RatingsAverage,
 		RatingCount:   w.Search.RatingsCount,
-		OLCoverID:     &coverID,
 		Subjects:      strings.Join(w.Subjects, "|"),
+	}
+	if coverID := w.FirstCoverID(); coverID != 0 {
+		c.OLCoverID = &coverID
 	}
 	// Release Date.
 	if d := w.Search.ReleaseDate(); !d.IsZero() {
