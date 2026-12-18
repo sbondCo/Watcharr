@@ -18,7 +18,7 @@ import (
 
 type WatchedProvider interface {
 	AddWatched(userId uint, ar domain.WatchedAddRequest, extraProps domain.WatchedAddExtraProps) (entity.Watched, error)
-	GetWatchedItemByTmdbId(userId uint, tmdbId uint, contentType entity.ContentType) (entity.Watched, error)
+	GetWatchedItemByTmdbId(userId uint, tmdbId string, contentType entity.ContentType) (entity.Watched, error)
 }
 
 type TagProvider interface {

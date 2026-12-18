@@ -178,6 +178,7 @@
 					handleStatusClick={(t) => handleStatusClick(t)}
 					minimal={true}
 					direction="bot"
+					type="tv"
 				/>
 			</div>
 		</div>

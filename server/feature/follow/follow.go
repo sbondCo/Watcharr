@@ -89,14 +89,21 @@ func (s *Service) GetFollows(userId uint) ([]FollowPublic, error) {
 }
 
 // Get followed profile thoughts, rating, etc on specific content.
-func (s *Service) GetFollowsThoughts(userId uint, mediaType string, mediaId string) ([]FollowThoughts, error) {
+func (s *Service) GetFollowsThoughts(
+	userId uint,
+	mediaType string,
+	mediaId string,
+) ([]FollowThoughts, error) {
 	var follows []entity.Follow
-	res := s.db.Where("user_id = ?", userId).Preload("FollowedUser", "private = ? AND private_thoughts = ?", 0, 0).Find(&follows)
+	res := s.db.
+		Where("user_id = ?", userId).
+		Preload("FollowedUser", "private = ? AND private_thoughts = ?", 0, 0).
+		Find(&follows)
 	if res.Error != nil {
-		slog.Error("getFollows: Error finding follows.", "error", res.Error)
+		slog.Error("GetFollowsThoughts: Error finding follows.", "error", res.Error)
 		return []FollowThoughts{}, errors.New("failed to find follows")
 	}
-	slog.Info("getFollowsThoughts")
+
 	var followIds []uint
 	for _, v := range follows {
 		// Skip empty followedUsers.. they are private.
@@ -105,40 +112,74 @@ func (s *Service) GetFollowsThoughts(userId uint, mediaType string, mediaId stri
 		}
 		followIds = append(followIds, v.FollowedUser.ID)
 	}
-	var contentOrGameId int
-	if mediaType == "game" {
-		// Get our content id from type and tmdbId
+
+	// Get db media id from correct table.
+	var rowId int
+	switch mediaType {
+	case "game":
 		var content entity.Game
-		res = s.db.Where("igdb_id = ?", mediaId).Select("id").Find(&content)
+		res = s.db.
+			Where("igdb_id = ?", mediaId).
+			Select("id").
+			Find(&content)
 		if res.Error != nil {
-			slog.Error("getFollows: Error finding content from db.", "error", res.Error)
+			slog.Error("GetFollowsThoughts: Error finding content from db.",
+				"error", res.Error)
 			return []FollowThoughts{}, errors.New("failed to find content")
 		}
-		contentOrGameId = content.ID
-	} else if mediaType == "movie" || mediaType == "tv" {
-		// Get our content id from type and tmdbId
+		rowId = content.ID
+	case "book":
+		var content entity.Book
+		res = s.db.
+			Where("ol_id = ?", mediaId).
+			Select("id").
+			Find(&content)
+		if res.Error != nil {
+			slog.Error("GetFollowsThoughts: Error finding content from db.",
+				"error", res.Error)
+			return []FollowThoughts{}, errors.New("failed to find content")
+		}
+		rowId = int(content.ID)
+	case "movie", "tv":
 		var content entity.Content
-		res = s.db.Where("type = ? AND tmdb_id = ?", mediaType, mediaId).Select("id").Find(&content)
+		res = s.db.
+			Where("type = ? AND tmdb_id = ?", mediaType, mediaId).
+			Select("id").
+			Find(&content)
 		if res.Error != nil {
-			slog.Error("getFollows: Error finding content from db.", "error", res.Error)
+			slog.Error("GetFollowsThoughts: Error finding content from db.",
+				"error", res.Error)
 			return []FollowThoughts{}, errors.New("failed to find content")
 		}
-		contentOrGameId = content.ID
-	} else {
-		slog.Error("getFollows: Unrecognized media type (movie, tv or game supported).", "media_type", mediaType)
+		rowId = content.ID
+	default:
+		slog.Error("GetFollowsThoughts: Unrecognized media type.",
+			"media_type", mediaType)
 		return []FollowThoughts{}, errors.New("unrecognized media type")
 	}
+
 	// Get list of followeds watcheds for this content
 	var fw []entity.Watched
-	if mediaType == "game" {
-		res = s.db.Where("game_id = ? AND user_id IN ?", contentOrGameId, followIds).Find(&fw)
-	} else {
-		res = s.db.Where("content_id = ? AND user_id IN ?", contentOrGameId, followIds).Find(&fw)
+	switch mediaType {
+	case "game":
+		res = s.db.
+			Where("game_id = ? AND user_id IN ?", rowId, followIds).
+			Find(&fw)
+	case "book":
+		res = s.db.
+			Where("book_id = ? AND user_id IN ?", rowId, followIds).
+			Find(&fw)
+	default:
+		res = s.db.
+			Where("content_id = ? AND user_id IN ?", rowId, followIds).
+			Find(&fw)
 	}
 	if res.Error != nil {
-		slog.Error("getFollows: Error finding followed watcheds from db.", "error", res.Error)
+		slog.Error("GetFollowsThoughts: Error finding followed watcheds from db.",
+			"error", res.Error)
 		return []FollowThoughts{}, errors.New("failed to find followed watcheds")
 	}
+
 	// Create followThoughts array by combining follows and fw(atcheds)
 	ft := []FollowThoughts{}
 	for _, v := range fw {
@@ -153,7 +194,12 @@ func (s *Service) GetFollowsThoughts(userId uint, mediaType string, mediaId stri
 		if fu.ID == 0 {
 			continue
 		}
-		ft = append(ft, FollowThoughts{FollowedUser: fu, Thoughts: v.Thoughts, Status: v.Status, Rating: v.Rating})
+		ft = append(ft, FollowThoughts{
+			FollowedUser: fu,
+			Thoughts:     v.Thoughts,
+			Status:       v.Status,
+			Rating:       v.Rating,
+		})
 	}
 	return ft, nil
 }

@@ -10,6 +10,6 @@ export const load = (async ({ params }) => {
 	}
 
 	return {
-		personId: Number(id),
+		bookId: id,
 	};
 }) satisfies PageLoad;

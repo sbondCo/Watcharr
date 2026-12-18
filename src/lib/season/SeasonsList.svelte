@@ -209,6 +209,7 @@
 									handleStatusClick(t, season.season_number)}
 								minimal={true}
 								direction="bot"
+								type="tv"
 							/>
 						</div>
 					{/if}

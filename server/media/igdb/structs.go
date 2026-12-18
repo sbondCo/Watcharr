@@ -2,6 +2,7 @@ package igdb
 
 import (
 	"encoding/json"
+	"strconv"
 	"strings"
 	"time"
 
@@ -209,14 +210,14 @@ func (t *GameDetailsResponse) AsMedia() domain.Media {
 	// Genres
 	for _, v := range t.Genres {
 		m.Genres = append(m.Genres, domain.MediaGenre{
-			ID:   uint(v.ID),
+			ID:   strconv.Itoa(v.ID),
 			Name: v.Name,
 		})
 	}
 	// Game modes
 	for _, v := range t.GameModes {
 		m.GameModes = append(m.GameModes, domain.MediaGenre{
-			ID:   uint(v.ID),
+			ID:   strconv.Itoa(v.ID),
 			Name: v.Name,
 		})
 	}

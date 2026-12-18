@@ -13,8 +13,7 @@
 	<div class="content">
 		<div class="inner">
 			<p>
-				An open source project that helps you keep the content you are watching
-				or playing organized and places you in control.
+				An open source (GPLv3) project that helps you keep track of your media.
 			</p>
 			<div class="horizontal-icon-list">
 				<a
@@ -22,7 +21,7 @@
 					target="_blank"
 					title="Github"
 				>
-					<Icon i="github" wh={60} />
+					<Icon i="git-branch" wh={60} />
 					Source<br />
 					Code
 				</a>
@@ -43,6 +42,9 @@
 				</a>
 				<a href="https://www.igdb.com/" target="_blank" title="IGDB">
 					<Icon i="igdb" wh={60} />
+				</a>
+				<a href="https://openlibrary.org/" target="_blank" title="OpenLibrary">
+					<Icon i="openlibrary" wh={60} />
 				</a>
 			</div>
 			<h5 class="norm">

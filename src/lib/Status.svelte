@@ -1,16 +1,16 @@
 <script lang="ts">
 	import Icon from "./Icon.svelte";
-	import type { WatchedStatus } from "../types";
+	import type { SupportedMedia, WatchedStatus } from "../types";
 	import tooltip from "./actions/tooltip";
-	import { toUnderstandableStatus } from "./util/helpers";
+	import { statusToReadable } from "./util/helpers";
 
 	interface Props {
 		status: WatchedStatus | undefined;
-		isForGame?: boolean;
+		type: SupportedMedia;
 		onChange: (newStatus: WatchedStatus) => void;
 	}
 
-	let { status, isForGame = false, onChange }: Props = $props();
+	let { status, type, onChange }: Props = $props();
 
 	function handleStatusClick(s: WatchedStatus) {
 		if (s === status) return;
@@ -23,7 +23,7 @@
 		class={status && status !== "PLANNED" ? "not-active" : ""}
 		onclick={() => handleStatusClick("PLANNED")}
 		use:tooltip={{
-			text: toUnderstandableStatus("PLANNED", isForGame),
+			text: statusToReadable("PLANNED", type),
 			pos: "top",
 		}}
 	>
@@ -33,7 +33,7 @@
 		class={status && status !== "WATCHING" ? "not-active" : ""}
 		onclick={() => handleStatusClick("WATCHING")}
 		use:tooltip={{
-			text: toUnderstandableStatus("WATCHING", isForGame),
+			text: statusToReadable("WATCHING", type),
 			pos: "top",
 		}}
 	>
@@ -43,7 +43,7 @@
 		class={status && status !== "FINISHED" ? "not-active" : ""}
 		onclick={() => handleStatusClick("FINISHED")}
 		use:tooltip={{
-			text: toUnderstandableStatus("FINISHED", isForGame),
+			text: statusToReadable("FINISHED", type),
 			pos: "top",
 		}}
 	>
@@ -53,7 +53,7 @@
 		class={status && status !== "HOLD" ? "not-active" : ""}
 		onclick={() => handleStatusClick("HOLD")}
 		use:tooltip={{
-			text: toUnderstandableStatus("HOLD", isForGame),
+			text: statusToReadable("HOLD", type),
 			pos: "top",
 		}}
 	>
@@ -63,7 +63,7 @@
 		class={status && status !== "DROPPED" ? "not-active" : ""}
 		onclick={() => handleStatusClick("DROPPED")}
 		use:tooltip={{
-			text: toUnderstandableStatus("DROPPED", isForGame),
+			text: statusToReadable("DROPPED", type),
 			pos: "top",
 		}}
 	>

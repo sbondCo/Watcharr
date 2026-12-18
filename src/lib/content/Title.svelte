@@ -8,10 +8,18 @@
 		endDate?: Date;
 		voteAverage?: number;
 		voteCount?: number;
+		voteDisabled?: boolean;
 	}
 
-	let { homepage, title, releaseDate, endDate, voteAverage, voteCount }: Props =
-		$props();
+	let {
+		homepage,
+		title,
+		releaseDate,
+		endDate,
+		voteAverage,
+		voteCount,
+		voteDisabled,
+	}: Props = $props();
 
 	// if voteAvg bigger than 10, it is out of 100, so no need to * by 10
 	const vote = $derived(
@@ -45,13 +53,15 @@
 			</span>
 		{/if}
 	</span>
-	<span
-		class="rating"
-		title={`Rating: ${vote} out of 10 (based on ${voteCount ?? 0} votes)`}
-	>
-		<span>*</span>
-		{vote}
-	</span>
+	{#if !voteDisabled}
+		<span
+			class="rating"
+			title={`Rating: ${vote} out of 10 (based on ${voteCount ?? 0} votes)`}
+		>
+			<span>*</span>
+			{vote}
+		</span>
+	{/if}
 </span>
 
 <style lang="scss">

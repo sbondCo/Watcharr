@@ -1,4 +1,4 @@
-// Types that we can use for all content types (movie, tv, game, everything).
+// Types that we can use for all content types (movie, tv, game, book, everything).
 // Data responses to the client can use these "uniform" types to make access
 // easier.
 
@@ -6,10 +6,14 @@ package domain
 
 import (
 	"log/slog"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/sbondCo/Watcharr/database/entity"
 	"github.com/sbondCo/Watcharr/util"
+	"github.com/sbondCo/Watcharr/util/rating"
+	"github.com/sbondCo/Watcharr/util/termwhitelist"
 )
 
 type MediaType string
@@ -20,6 +24,8 @@ const (
 	MediaTypeTMDBPerson MediaType = "tmdb_person"
 
 	MediaTypeIGDBGame MediaType = "igdb_game"
+
+	MediaTypeOLWork MediaType = "ol_work"
 )
 
 type Media struct {
@@ -91,17 +97,26 @@ type Media struct {
 
 	// Game modes.
 	GameModes []MediaGenre `json:"gameModes,omitempty"`
+
+	//
+	// Properties only for Books
+	//
+
+	// Authors.
+	Authors []MediaPerson `json:"authors,omitempty"`
 }
 
-func (t Media) GetId() int {
+func (t Media) GetId() string {
 	switch t.Type {
 	case MediaTypeTMDBMovie,
 		MediaTypeTMDBShow:
-		return t.IDs.TMDB
+		return strconv.Itoa(t.IDs.TMDB)
 	case MediaTypeIGDBGame:
-		return t.IDs.IGDB
+		return strconv.Itoa(t.IDs.IGDB)
+	case MediaTypeOLWork:
+		return t.IDs.OL
 	}
-	return -99
+	return ""
 }
 
 // If this changes, verify all use cases still make sense!
@@ -113,6 +128,8 @@ func (t Media) GetMediaType() util.SupportedMedia {
 		return util.SupportedMediaShow
 	case MediaTypeIGDBGame:
 		return util.SupportedMediaGame
+	case MediaTypeOLWork:
+		return util.SupportedMediaBook
 	}
 	// Unsupported...
 	slog.Warn("GetMediaType: Requested, but unsupported type encountered.",
@@ -132,11 +149,15 @@ type MediaIDs struct {
 
 	// For igdb data
 	IGDB int `json:"igdb,omitempty"`
+
+	// For OpenLibrary data
+	OL string `json:"ol,omitempty"`
 }
 
 type MediaGenre struct {
 	// ID of the genre on the external database.
-	ID uint `json:"id,omitempty"`
+	// Normalized to strings.
+	ID string `json:"id,omitempty"`
 	// Name of genre.
 	Name string `json:"name,omitempty"`
 }
@@ -152,6 +173,11 @@ type MediaSeason struct {
 	EpisodeCount int `json:"episodeCount"`
 }
 
+type MediaPerson struct {
+	ID   string `json:"id,omitempty"`
+	Name string `json:"name,omitempty"`
+}
+
 // Create Media dto from Watched entity.
 func NewMediaFromWatched(w *entity.Watched, watchedDto *WatchedDto) Media {
 	var media Media
@@ -160,6 +186,8 @@ func NewMediaFromWatched(w *entity.Watched, watchedDto *WatchedDto) Media {
 		media = NewMediaFromContent(w.Content)
 	} else if w.Game != nil {
 		media = NewMediaFromGame(w.Game)
+	} else if w.Book != nil {
+		media = NewMediaFromBook(w.Book)
 	}
 
 	media.Watched = *watchedDto
@@ -208,6 +236,43 @@ func NewMediaFromGame(c *entity.Game) Media {
 	}
 	if c.ReleaseDate != nil {
 		m.ReleaseDate = *c.ReleaseDate
+	}
+	for genre := range strings.SplitSeq(c.Genres, "|") {
+		m.Genres = append(m.Genres, MediaGenre{Name: genre})
+	}
+	return m
+}
+
+// Converter for Book entity to Media
+func NewMediaFromBook(c *entity.Book) Media {
+	m := Media{
+		IDs: MediaIDs{
+			OL: c.OLID,
+		},
+		Type:        MediaTypeOLWork,
+		Name:        c.Title,
+		Summary:     c.Description,
+		Poster:      c.Cover,
+		Rating:      uint(rating.Of5to100(c.RatingAverage)),
+		RatingCount: uint(c.RatingCount),
+	}
+	if c.OLCoverID != nil {
+		m.ExtPosterPath = strconv.Itoa(*c.OLCoverID)
+	}
+	if c.ReleaseDate != nil {
+		m.ReleaseDate = *c.ReleaseDate
+	}
+	for _, v := range termwhitelist.BookOnlyGenres(strings.Split(c.Subjects, "|")) {
+		m.Genres = append(m.Genres, MediaGenre{
+			ID:   strings.ReplaceAll(v, " ", "_"),
+			Name: v,
+		})
+	}
+	for _, v := range c.Authors {
+		m.Authors = append(m.Authors, MediaPerson{
+			ID:   v.OLID,
+			Name: v.Name,
+		})
 	}
 	return m
 }

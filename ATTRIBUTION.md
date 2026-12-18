@@ -19,6 +19,7 @@ Look at our [go.mod](./server/go.mod) for the packages we use.
 
 - [TMDB](https://developer.themoviedb.org) Movie/show data.
 - [IGDB](https://www.igdb.com/api) Game data.
+- [Open Library](https://openlibrary.org/) Book data.
 
 ## README.md
 

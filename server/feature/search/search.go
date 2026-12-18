@@ -12,6 +12,7 @@ import (
 	"github.com/sbondCo/Watcharr/database/entity"
 	"github.com/sbondCo/Watcharr/domain"
 	"github.com/sbondCo/Watcharr/media/igdb"
+	"github.com/sbondCo/Watcharr/media/openlibrary"
 	"github.com/sbondCo/Watcharr/media/tmdb"
 	"github.com/sbondCo/Watcharr/util"
 	"gorm.io/gorm"
@@ -25,6 +26,7 @@ type Service struct {
 	db              *gorm.DB
 	cfg             *config.ServerConfig
 	tmdb            *tmdb.TMDB
+	openLibrary     *openlibrary.OpenLibrary
 	watchedProvider ServiceWatchedProvider
 }
 
@@ -32,12 +34,14 @@ func NewService(
 	db *gorm.DB,
 	cfg *config.ServerConfig,
 	tmdb *tmdb.TMDB,
+	openLibrary *openlibrary.OpenLibrary,
 	watchedProvider ServiceWatchedProvider,
 ) *Service {
 	return &Service{
 		db,
 		cfg,
 		tmdb,
+		openLibrary,
 		watchedProvider,
 	}
 }
@@ -130,6 +134,14 @@ func (s *Service) Search(
 		}
 		if err := s.searchGame(greq, &resp); err != nil {
 			return resp, errors.New("game search failed")
+		}
+	case domain.SearchTypeBook:
+		sreq := openlibrary.SearchOptions{
+			Query: query,
+			Page:  pp.Page,
+		}
+		if err := s.searchBook(sreq, &resp); err != nil {
+			return resp, errors.New("book search failed")
 		}
 	}
 	return resp, nil
@@ -350,6 +362,28 @@ func (s *Service) searchGameBySlug(
 	resp.Page = 1
 	resp.TotalPages = 1
 	resp.TotalResults = int64(len(igdbRes))
+	return nil
+}
+
+func (s *Service) searchBook(
+	req openlibrary.SearchOptions,
+	resp *domain.SearchResponse,
+) error {
+	slog.Debug("searchBook: Running.", "req", req)
+	olRes, err := s.openLibrary.Search(req)
+	if err != nil {
+		slog.Error("searchBook: Failed to search book!", "error", err)
+		return errors.New("content request failed")
+	}
+	for _, b := range olRes.Docs {
+		resp.Results = append(
+			resp.Results,
+			b.AsMedia(),
+		)
+	}
+	resp.Page = req.Page
+	resp.TotalPages = olRes.TotalPages
+	resp.TotalResults = int64(olRes.Found)
 	return nil
 }
 

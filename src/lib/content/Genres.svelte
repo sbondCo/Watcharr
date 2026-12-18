@@ -23,4 +23,7 @@
 </div>
 
 <style lang="scss">
+	span {
+		text-transform: capitalize;
+	}
 </style>

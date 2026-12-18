@@ -31,10 +31,15 @@ type TagProvider interface {
 	GetTag(userId uint, tagId uint) (entity.Tag, error)
 }
 
+type BookProvider interface {
+	GetOrCache(olid string) (entity.Book, error)
+}
+
 type Service struct {
 	db           *gorm.DB
 	cp           ContentProvider
 	gameProvider GameProvider
+	bookProvider BookProvider
 	userProvider UserProvider
 	tagProvider  TagProvider
 }
@@ -43,6 +48,7 @@ func NewService(
 	db *gorm.DB,
 	cp ContentProvider,
 	gameProvider GameProvider,
+	bookProvider BookProvider,
 	userProvider UserProvider,
 	tagProvider TagProvider,
 ) *Service {
@@ -50,6 +56,7 @@ func NewService(
 		db,
 		cp,
 		gameProvider,
+		bookProvider,
 		userProvider,
 		tagProvider,
 	}
@@ -62,6 +69,8 @@ func (s *Service) getWatched(userId uint) ([]entity.Watched, error) {
 		Preload("Content").
 		Preload("Game").
 		Preload("Game.Poster").
+		Preload("Book").
+		Preload("Book.Cover").
 		Preload("Activity").
 		Preload("WatchedSeasons").
 		Preload("WatchedEpisodes").
@@ -106,7 +115,9 @@ func (s *Service) GetWatchedPage(
 	watched := new([]entity.Watched)
 	res := s.db.
 		Model(&entity.Watched{}).
-		Where(&entity.Watched{UserID: userId})
+		Where(&entity.Watched{UserID: userId}).
+		Scopes(watchedRefineFilterTag(wr.Tag)).
+		Count(&pRes.MaximumResults)
 
 	if extraProps != nil {
 		// Process `WatchedIds` extra prop.
@@ -117,16 +128,16 @@ func (s *Service) GetWatchedPage(
 		// Search query
 		if extraProps.Query != "" {
 			q := "%" + extraProps.Query + "%"
-			res = res.Where("Content.Title LIKE ? OR Game.Name LIKE ?", q, q)
+			res = res.Where("Content.Title LIKE ? OR Game.Name LIKE ? OR Book.Title LIKE ?", q, q, q)
 		}
 	}
 
 	res = res.
-		Scopes(watchedRefineFilterTag(wr.Tag)).
-		Count(&pRes.MaximumResults).
 		Joins("Content").
 		Joins("Game").
+		Joins("Book").
 		Preload("Game.Poster").
+		Preload("Book.Cover").
 		Preload("Tags").
 		Preload("WatchedSeasons").
 		Preload("WatchedEpisodes").
@@ -200,7 +211,9 @@ func (s *Service) getPublicWatched(
 		Count(&pRes.MaximumResults).
 		Joins("Content").
 		Joins("Game").
+		Joins("Book").
 		Preload("Game.Poster").
+		Preload("Book.Cover").
 		Preload("Tags").
 		Preload("WatchedSeasons").
 		Preload("WatchedEpisodes").
@@ -267,7 +280,7 @@ func (s *Service) GetWatchedItemIDByTmdbID(
 // Get a watched list item by content (tmdb) id (must be for `userId`).
 func (s *Service) GetWatchedItemByTmdbId(
 	userId uint,
-	tmdbId uint,
+	tmdbId string,
 	contentType entity.ContentType,
 ) (entity.Watched, error) {
 	slog.Debug("GetWatchedItemByTmdbId: Running.",
@@ -347,7 +360,7 @@ func (s *Service) IsWatchedItemContentType(userId uint, id uint, ct entity.Conte
 }
 
 // Get a watched list item by game (igdb) id (must be for `userId`).
-func (s *Service) GetWatchedItemByIgdbId(userId uint, igdbId uint) (entity.Watched, error) {
+func (s *Service) GetWatchedItemByIgdbId(userId uint, igdbId string) (entity.Watched, error) {
 	slog.Debug("getWatchedItemByIgdbId: Running.", "userId", userId, "igdbId", igdbId)
 	watched := new(entity.Watched)
 	res := s.db.Model(&entity.Watched{}).
@@ -367,7 +380,7 @@ func (s *Service) GetWatchedItemByIgdbId(userId uint, igdbId uint) (entity.Watch
 
 // Same as `getWatchedItemByIgdbId` except for getting in bulk (multiple content ids).
 // `c` should be a slice of igdb ids.
-func (s *Service) GetWatchedItemsByIgdbIds(userId uint, c []int) ([]entity.Watched, error) {
+func (s *Service) GetWatchedItemsByIgdbIds(userId uint, c []string) ([]entity.Watched, error) {
 	slog.Debug("getWatchedItemsByIgdbIds: Running.", "userId", userId, "c", c)
 	watched := new([]entity.Watched)
 	res := s.db.Model(&entity.Watched{}).
@@ -391,8 +404,57 @@ func (s *Service) GetWatchedItemsByIgdbIds(userId uint, c []int) ([]entity.Watch
 	return *watched, nil
 }
 
+// Get a watched list item by openlibrary id (must be for `userId`).
+func (s *Service) GetWatchedItemByOLID(userId uint, id string) (entity.Watched, error) {
+	slog.Debug("GetWatchedItemByOLID: Running.", "userId", userId, "id", id)
+	watched := new(entity.Watched)
+	res := s.db.Model(&entity.Watched{}).
+		Joins("Book").
+		Preload("Book.Cover").
+		Preload("Activity").
+		Preload("Tags").
+		Where("user_id = ? AND Book.ol_id = ?", userId, id).
+		Take(&watched)
+	if res.Error != nil {
+		slog.Error("GetWatchedItemByOLID: Failed!", "error", res.Error)
+		return entity.Watched{}, res.Error
+	}
+	slog.Debug("GetWatchedItemByOLID: Done.", "userId", userId, "id", id, "watched_item", watched)
+	return *watched, nil
+}
+
+// Same as `GetWatchedItemByOLID` except for getting in bulk (multiple content ids).
+// `c` should be a slice of OLIDs.
+func (s *Service) GetWatchedItemsByOLIDs(userId uint, c []string) ([]entity.Watched, error) {
+	slog.Debug("GetWatchedItemsByOLIDs: Running.", "userId", userId, "c", c)
+	watched := new([]entity.Watched)
+	res := s.db.Model(&entity.Watched{}).
+		Joins("Book").
+		Preload("Book.Cover").
+		Preload("Activity").
+		Preload("Tags").
+		Where("user_id = ?", userId).
+		Where("(Book.ol_id) IN ?", c).
+		Find(&watched)
+	if res.Error != nil {
+		slog.Error("GetWatchedItemsByOLIDs: Failed!", "error", res.Error)
+		return []entity.Watched{}, res.Error
+	}
+	slog.Debug(
+		"GetWatchedItemsByOLIDs: Done.",
+		"userId", userId,
+		"watcheds_found", len(*watched),
+		// "wdev", *watched,
+	)
+	return *watched, nil
+}
+
 // Get watched item by an id and SupportedMedia type.
-func (s *Service) GetWatchedItemBySupportedMediaId(userId uint, id uint, t util.SupportedMedia) (entity.Watched, error) {
+func (s *Service) GetWatchedItemBySupportedMediaId(
+	userId uint,
+	id string,
+	t util.SupportedMedia,
+) (entity.Watched, error) {
 	switch t {
 	case util.SupportedMediaGame:
 		return s.GetWatchedItemByIgdbId(userId, id)
@@ -400,6 +462,8 @@ func (s *Service) GetWatchedItemBySupportedMediaId(userId uint, id uint, t util.
 		return s.GetWatchedItemByTmdbId(userId, id, entity.MOVIE)
 	case util.SupportedMediaShow:
 		return s.GetWatchedItemByTmdbId(userId, id, entity.SHOW)
+	case util.SupportedMediaBook:
+		return s.GetWatchedItemByOLID(userId, id)
 	}
 	slog.Error("GetWatchedItemBySupportedMediaId: Unsupported supportedmedia type",
 		"type", t)
@@ -407,11 +471,15 @@ func (s *Service) GetWatchedItemBySupportedMediaId(userId uint, id uint, t util.
 }
 
 // Get a list of watched items by a slice of ids and SupportedMedia types.
-func (s *Service) GetWatchedItemsBySupportedMediaIds(userId uint, c []addedtocontent.IdToTypePair) ([]entity.Watched, error) {
+func (s *Service) GetWatchedItemsBySupportedMediaIds(
+	userId uint,
+	c []addedtocontent.IdToTypePair,
+) ([]entity.Watched, error) {
 	slog.Debug("GetWatchedItemsBySupportedMediaIds: Running.", "userId", userId, "c", c)
 	// First we want to separate `c` into slices we can pass to the respective functions.
 	tmdbIds := [][]any{}
-	igdbIds := []int{}
+	igdbIds := []string{}
+	olIds := []string{}
 	for _, v := range c {
 		switch v.Type {
 		case util.SupportedMediaMovie:
@@ -420,6 +488,11 @@ func (s *Service) GetWatchedItemsBySupportedMediaIds(userId uint, c []addedtocon
 			tmdbIds = append(tmdbIds, []any{v.Id, entity.SHOW})
 		case util.SupportedMediaGame:
 			igdbIds = append(igdbIds, v.Id)
+		case util.SupportedMediaBook:
+			olIds = append(olIds, v.Id)
+		default:
+			slog.Warn("GetWatchedItemsBySupportedMediaIds: Unknown type!",
+				"type", v.Type)
 		}
 	}
 	// Now call each function relating to an overarching type.
@@ -437,6 +510,14 @@ func (s *Service) GetWatchedItemsBySupportedMediaIds(userId uint, c []addedtocon
 			watcheds = append(watcheds, w...)
 		} else {
 			slog.Error("GetWatchedItemsBySupportedMediaIds: Failed to get items by igdb ids.", "error", err)
+			return []entity.Watched{}, err
+		}
+	}
+	if len(olIds) > 0 {
+		if w, err := s.GetWatchedItemsByOLIDs(userId, olIds); err == nil {
+			watcheds = append(watcheds, w...)
+		} else {
+			slog.Error("GetWatchedItemsBySupportedMediaIds: Failed to get items by ol ids.", "error", err)
 			return []entity.Watched{}, err
 		}
 	}
@@ -497,6 +578,19 @@ func (s *Service) AddWatched(
 			return entity.Watched{}, errors.New("failed to find game by id")
 		}
 		watched.GameID = &game.ID
+	case "book":
+		if ar.OLID == "" {
+			return entity.Watched{}, errors.New("missing openlibrary id")
+		}
+		book, err := s.bookProvider.GetOrCache(ar.OLID)
+		if err != nil {
+			return entity.Watched{}, err
+		}
+		// Error if content has no id
+		if book.ID == 0 {
+			return entity.Watched{}, errors.New("failed to find book by id")
+		}
+		watched.BookID = &book.ID
 	default:
 		return entity.Watched{}, errors.New("invalid content type provided")
 	}
@@ -504,10 +598,10 @@ func (s *Service) AddWatched(
 	// Set default status for when content is added by
 	// rating it instead of giving status first.
 	if ar.Status == "" {
-		if ar.ContentType == "movie" || ar.ContentType == "game" {
-			ar.Status = entity.FINISHED
-		} else {
+		if ar.ContentType == "tv" {
 			ar.Status = entity.WATCHING
+		} else {
+			ar.Status = entity.FINISHED
 		}
 	}
 
@@ -610,6 +704,8 @@ func (s *Service) restoreWatchedAfterDuplicatedKeyErr(
 		whereStmt.ContentID = watchedOut.ContentID
 	} else if watchedOut.GameID != nil && *watchedOut.GameID != 0 {
 		whereStmt.GameID = watchedOut.GameID
+	} else if watchedOut.BookID != nil && *watchedOut.BookID != 0 {
+		whereStmt.BookID = watchedOut.BookID
 	} else {
 		return errors.New("no supported media ids in provided watched struct")
 	}
