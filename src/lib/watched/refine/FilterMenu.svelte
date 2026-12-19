@@ -52,6 +52,12 @@
 		>
 			MOVIE
 		</button>
+		<button
+			class:active={store.activeFilters.type.includes("book")}
+			onclick={() => filterClicked("type", "book")}
+		>
+			BOOK
+		</button>
 		{#if store.serverFeatures?.games}
 			<button
 				class:active={store.activeFilters.type.includes("game")}

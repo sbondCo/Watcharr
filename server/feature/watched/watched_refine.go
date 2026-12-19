@@ -30,6 +30,8 @@ func refineFilterType(db *gorm.DB, ft []util.SupportedMedia) {
 			astr = append(astr, "tv")
 		case util.SupportedMediaGame:
 			qstr = append(qstr, "watcheds.game_id IS NOT NULL")
+		case util.SupportedMediaBook:
+			qstr = append(qstr, "watcheds.book_id IS NOT NULL")
 		}
 	}
 	q := strings.Join(qstr, " OR ")
@@ -159,12 +161,12 @@ func refineSort(
 		db.Order(obc(clause.Column{Name: "watcheds.rating"}))
 	case domain.WatchedSortAlphabetical:
 		db.Order(obc(clause.Column{
-			Name: "COALESCE(`Content`.`title`, `Game`.`name`)",
+			Name: "COALESCE(`Content`.`title`, `Game`.`name`, `Book`.`title`)",
 			Raw:  true,
 		}))
 	case domain.WatchedSortDateReleased:
 		db.Order(obc(clause.Column{
-			Name: "COALESCE(`Content`.`release_date`, `Game`.`release_date`)",
+			Name: "COALESCE(`Content`.`release_date`, `Game`.`release_date`, `Book`.`release_date`)",
 			Raw:  true,
 		}))
 	}
