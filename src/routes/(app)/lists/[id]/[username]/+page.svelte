@@ -240,13 +240,6 @@
 		width: max-content;
 	}
 
-	textarea {
-		border: 0;
-		padding: 0;
-		resize: none;
-		text-overflow: ellipsis;
-	}
-
 	.basic-ctr {
 		min-width: 200px;
 		max-width: 300px;

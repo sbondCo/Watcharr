@@ -93,7 +93,7 @@
 				padding: 10px 12px;
 				padding-left: 9px;
 
-				a {
+				:global a {
 					color: white;
 					text-decoration: underline;
 				}
