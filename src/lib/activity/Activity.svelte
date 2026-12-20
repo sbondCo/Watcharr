@@ -248,6 +248,9 @@
 						{#if a.countAsPlay}
 							<ActivityIcon icon="play" tooltipText="Counts as a completion." />
 						{/if}
+						{#if a.note}
+							<ActivityIcon icon="file-tray-full" tooltipText="Has a note." />
+						{/if}
 					</li>
 				{/each}
 			{/each}

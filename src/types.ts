@@ -61,6 +61,8 @@ export type Icon =
 	| "lock-closed"
 	| "git-branch"
 	| "website"
+	| "file-tray"
+	| "file-tray-full"
 	| "tmdb"
 	| "igdb"
 	| "openlibrary"
