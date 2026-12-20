@@ -2,6 +2,8 @@
 
 These changes are awaiting release:
 
+# [4.6.0] - 2026-12-20T04:25:00Z
+
 ## Added
 
 - TMDB Read Access Token support (#1168 thanks to [@roxi-afk]!)
@@ -2044,7 +2046,8 @@ Welcome to Watcharr :popcorn:, hope it is enjoyed and improves anyone's experien
 
 <!-- Version Changelog References (newest first) -->
 
-[Unreleased]: https://github.com/sbondCo/Watcharr/compare/v4.5.1...HEAD
+[Unreleased]: https://github.com/sbondCo/Watcharr/compare/v4.6.0...HEAD
+[4.6.0]: https://github.com/sbondCo/Watcharr/compare/v4.5.1...v4.6.0
 [4.5.1]: https://github.com/sbondCo/Watcharr/compare/v4.5.0...v4.5.1
 [4.5.0]: https://github.com/sbondCo/Watcharr/compare/v4.4.0...v4.5.0
 [4.4.0]: https://github.com/sbondCo/Watcharr/compare/v4.3.0...v4.4.0
