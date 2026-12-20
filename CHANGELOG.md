@@ -2,6 +2,8 @@
 
 These changes are awaiting release:
 
+# [4.6.1] - 2026-12-20T16:20:00Z
+
 ## Added
 
 - Activity: Show `file-tray-full` icon alongside activities that have a note.
@@ -2059,7 +2061,8 @@ Welcome to Watcharr :popcorn:, hope it is enjoyed and improves anyone's experien
 
 <!-- Version Changelog References (newest first) -->
 
-[Unreleased]: https://github.com/sbondCo/Watcharr/compare/v4.6.0...HEAD
+[Unreleased]: https://github.com/sbondCo/Watcharr/compare/v4.6.1...HEAD
+[4.6.1]: https://github.com/sbondCo/Watcharr/compare/v4.6.0...v4.6.1
 [4.6.0]: https://github.com/sbondCo/Watcharr/compare/v4.5.1...v4.6.0
 [4.5.1]: https://github.com/sbondCo/Watcharr/compare/v4.5.0...v4.5.1
 [4.5.0]: https://github.com/sbondCo/Watcharr/compare/v4.4.0...v4.5.0
