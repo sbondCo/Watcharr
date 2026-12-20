@@ -134,11 +134,8 @@
 		}
 
 		.thought {
-			display: -webkit-box;
-			-webkit-line-clamp: 9;
-			-webkit-box-orient: vertical;
+			@include line-clamp(9);
 			hyphens: auto;
-			overflow: hidden;
 		}
 
 		&.no-thoughts {

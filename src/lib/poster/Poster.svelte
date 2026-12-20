@@ -543,14 +543,11 @@
 			}
 
 			span {
+				@include line-clamp(5);
+				hyphens: auto;
 				color: white;
 				margin: 5px 0 5px 0;
 				font-size: 9px;
-				display: -webkit-box;
-				-webkit-line-clamp: 5;
-				-webkit-box-orient: vertical;
-				hyphens: auto;
-				overflow: hidden;
 			}
 
 			.buttons {
