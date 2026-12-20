@@ -31,6 +31,7 @@
 	let servarrs: SonarrSettingsPublicResponseResult[] | undefined = $state();
 	let selectedServarrIndex: number = $state(0);
 	let selectedServerCfg: SonarrTestResponse | undefined = $state();
+	// svelte-ignore state_referenced_locally
 	let seasonItems: ListBoxItem[] = $state(
 		content.seasons
 			? content.seasons.flatMap((s) => {
