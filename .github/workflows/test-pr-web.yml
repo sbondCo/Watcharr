@@ -30,7 +30,10 @@ jobs:
           cache: "npm"
 
       - name: Get dependencies
-        run: npm i
+        run: npm ci
 
       - name: Check for linting/formatting errors
         run: npm run lint
+
+      - name: svelte-check
+        run: npm run check
