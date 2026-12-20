@@ -240,7 +240,6 @@
 				gap: 8px;
 				margin-top: auto;
 
-				a.btn,
 				button {
 					max-width: fit-content;
 					overflow: hidden;
@@ -285,24 +284,6 @@
 
 		@media screen and (max-width: 500px) {
 			padding: 20px;
-		}
-	}
-
-	.creators {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 35px;
-		margin: 10px 60px;
-
-		div {
-			display: flex;
-			flex-flow: column;
-			min-width: 150px;
-
-			span:first-child {
-				font-weight: bold;
-			}
 		}
 	}
 </style>

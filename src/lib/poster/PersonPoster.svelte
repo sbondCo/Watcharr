@@ -161,15 +161,15 @@
 				font-size: 18px;
 				color: white;
 				word-wrap: break-word;
-
-				a {
-					color: white;
-				}
 			}
 
 			h2 {
 				margin-top: auto;
 				text-shadow: 1px 1px 3px black;
+
+				a {
+					color: white;
+				}
 			}
 
 			h3 {

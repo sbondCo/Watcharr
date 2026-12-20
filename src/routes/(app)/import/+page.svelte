@@ -747,7 +747,7 @@
 				<h2>Import Your Watchlist</h2>
 				<h5 class="norm">beta</h5>
 			</span>
-			<h5 class="norm">Droping files supported.</h5>
+			<h5 class="norm">Dropping files supported.</h5>
 		</div>
 		<div class="big-btns">
 			{#if isLoading}
@@ -860,31 +860,6 @@
 
 			h5 {
 				margin-top: 3px;
-			}
-		}
-
-		/* Same style as DropFileButton for the buttons that don't need file support */
-		button {
-			display: flex;
-			flex-flow: column;
-			justify-content: center;
-			align-items: center;
-			gap: 10px;
-			height: 180px;
-			padding: 20px;
-			background-color: $accent-color;
-			border: unset;
-			border-radius: 10px;
-			user-select: none;
-			transition: 180ms ease-in-out;
-			color: $text-color;
-			fill: $text-color;
-
-			&:hover,
-			&.dragging-over {
-				fill: $bg-color;
-				color: $bg-color;
-				background-color: $accent-color-hover;
 			}
 		}
 	}
