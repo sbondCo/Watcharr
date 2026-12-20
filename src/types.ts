@@ -657,7 +657,7 @@ export interface ImportedList {
 
 	name?: string;
 	year?: number;
-	type?: "movie" | "tv" | "tv_episode" | "game";
+	type?: ContentType;
 	state?: ImportResponseType;
 	rating?: number;
 	ratingCustomDate?: Date;

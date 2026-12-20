@@ -809,7 +809,11 @@
 								? changeAllStatusesModalCb()
 								: undefined}
 					>
-						<Status status={undefined} onChange={changeAllStatusesModalCb} />
+						<Status
+							type="movie"
+							status={undefined}
+							onChange={changeAllStatusesModalCb}
+						/>
 					</Modal>
 				{/if}
 			{:else}
