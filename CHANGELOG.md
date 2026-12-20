@@ -2,6 +2,10 @@
 
 These changes are awaiting release:
 
+## Added
+
+- Activity: Show `file-tray-full` icon alongside activities that have a note.
+
 # [4.6.0] - 2026-12-20T04:25:00Z
 
 ## Added
