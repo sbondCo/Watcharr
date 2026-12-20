@@ -10,6 +10,11 @@ These changes are awaiting release:
 
 - TopCrewList: Fix person page link to use new route format.
 
+## Maintenance
+
+- workflows/test-pr-web: Add `svelte-check` step and use `npm ci` to install deps (instead of `i`).
+- Resolved all warning & errors from `svelte-check` output (removed unused styles and fixed some typing errors).
+
 # [4.6.0] - 2026-12-20T04:25:00Z
 
 ## Added
