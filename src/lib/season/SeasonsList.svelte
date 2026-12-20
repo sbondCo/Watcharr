@@ -34,6 +34,7 @@
 		lastViewedSeasonChanged,
 	}: Props = $props();
 
+	// svelte-ignore state_referenced_locally (we want initial value)
 	let activeSeason = $state(lastViewedSeason ?? 1);
 	let seasonDetailsReq: Promise<TMDBSeasonDetails> | undefined = $state();
 

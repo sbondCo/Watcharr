@@ -19,10 +19,12 @@
 	let { activity, activityMessage, onClose, onRemoved, onUpdated }: Props =
 		$props();
 
+	// svelte-ignore state_referenced_locally
 	let initialDate = Date.parse(activity.customDate ?? activity.createdAt);
 
 	let error: string | undefined = $state();
 	let date = new SvelteDate(initialDate);
+	// svelte-ignore state_referenced_locally
 	let note = $state(activity.note);
 	let anythingChanged: boolean = $derived(
 		date.getTime() != initialDate || note != activity.note,
