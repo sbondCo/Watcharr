@@ -12,7 +12,7 @@
 <div class="creators">
 	{#each topCrew as crew (crew.credit_id)}
 		<div>
-			<a href={resolve(`/person/${crew.id}`)}>{crew.name}</a>
+			<a href={resolve(`/person?id=${crew.id}&from=tmdb`)}>{crew.name}</a>
 			<span>{crew.job}</span>
 		</div>
 	{/each}

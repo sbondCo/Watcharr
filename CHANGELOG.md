@@ -6,6 +6,10 @@ These changes are awaiting release:
 
 - Activity: Show `file-tray-full` icon alongside activities that have a note.
 
+## Fixed
+
+- TopCrewList: Fix person page link to use new route format.
+
 # [4.6.0] - 2026-12-20T04:25:00Z
 
 ## Added
