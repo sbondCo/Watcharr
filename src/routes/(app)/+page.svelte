@@ -10,7 +10,12 @@
 	import infScroll from "@/lib/util/infScroll";
 	import paginatedLoader from "@/lib/util/paginatedLoader.svelte";
 	import RefinePageTitle from "@/lib/watched/refine/RefinePageTitle.svelte";
-	import { clearActiveFilters, store } from "@/store.svelte";
+	import ActiveRefiners from "@/lib/watched/refine/ActiveRefiners.svelte";
+	import {
+		clearActiveFilters,
+		setWatchedListMode,
+		store,
+	} from "@/store.svelte";
 	import { type Media, type PaginationResponse } from "@/types";
 	import { onDestroy, untrack } from "svelte";
 
@@ -24,6 +29,14 @@
 		page: dataLoader.state.page + 1,
 		...store.sortAndFiltersForQueryParams,
 	});
+
+	// True when the type filter is set to exactly this single media type.
+	function isTypeOnly(t: string): boolean {
+		return (
+			store.activeFilters?.type?.length === 1 &&
+			store.activeFilters.type[0] === t
+		);
+	}
 
 	async function load(signal: AbortSignal) {
 		console.debug("load: loadParams:", nextLoadParams);
@@ -93,7 +106,45 @@
 	title="Your List"
 	totalResults={dataLoader.state.totalResults}
 	hiddenResults={dataLoader.state.hiddenResults}
-></RefinePageTitle>
+>
+	{#snippet middle()}
+		<div class="type-toggle">
+			<div class="segments">
+				<button
+					class="plain"
+					data-active={!store.activeFilters?.type?.length}
+					onclick={() => setWatchedListMode("all")}
+				>
+					All
+				</button>
+				<button
+					class="plain"
+					data-active={isTypeOnly("tv")}
+					onclick={() => setWatchedListMode("tv")}
+				>
+					<Icon i="tv" wh={18} /> TV Shows
+				</button>
+				<button
+					class="plain"
+					data-active={isTypeOnly("movie")}
+					onclick={() => setWatchedListMode("movie")}
+				>
+					<Icon i="film" wh={18} /> Movies
+				</button>
+				<button
+					class="plain"
+					data-active={isTypeOnly("book")}
+					onclick={() => setWatchedListMode("book")}
+				>
+					<Icon i="book" wh={18} /> Books
+				</button>
+			</div>
+			<!-- Only what departs from the defaults: the segments already say the
+			     type, and Date Added is what you get unless you choose. -->
+			<ActiveRefiners compact />
+		</div>
+	{/snippet}
+</RefinePageTitle>
 
 <PosterList>
 	{#if dataLoader.state.data?.length > 0}
@@ -149,6 +200,50 @@
 {/if} -->
 
 <style lang="scss">
+	.type-toggle {
+		display: flex;
+		flex-flow: row;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 14px;
+		justify-content: center;
+
+		.segments {
+			display: flex;
+			flex-flow: row;
+			flex-wrap: wrap;
+			gap: 6px;
+			justify-content: center;
+		}
+
+		button {
+			display: flex;
+			flex-flow: row;
+			align-items: center;
+			gap: 6px;
+			padding: 6px 12px;
+			border-radius: 8px;
+			font-size: 14px;
+			color: $text-color;
+			fill: $text-color;
+			transition:
+				background-color 150ms ease,
+				color 150ms ease,
+				outline 150ms ease;
+
+			&:hover,
+			&[data-active="true"] {
+				color: $bg-color;
+				fill: $bg-color;
+				background-color: $accent-color-hover;
+			}
+
+			&[data-active="true"] {
+				outline: 3px solid $accent-color;
+			}
+		}
+	}
+
 	.empty-list {
 		display: flex;
 		flex-flow: column;

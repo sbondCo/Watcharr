@@ -18,12 +18,36 @@ type ActiveSort = [Sorts, string | undefined] | [];
 
 export const defaultSort: ActiveSort = [Sorts.DateAdded, "DOWN"];
 
+export type WatchedListMode = "all" | "tv" | "movie" | "book";
+
+const singleTypeModes: WatchedListMode[] = ["tv", "movie", "book"];
+
+/** Type filter array for a given view mode. */
+export function typeForMode(mode: WatchedListMode): string[] {
+	return mode === "all" ? [] : [mode];
+}
+
+/**
+ * Derive the current view mode from a type filter, or undefined when the
+ * type filter is a combination that no single mode represents.
+ */
+function modeOf(type: string[] | undefined): WatchedListMode | undefined {
+	if (!type?.length) return "all";
+	const mode = type[0] as WatchedListMode;
+	if (type.length === 1 && singleTypeModes.includes(mode)) return mode;
+	return undefined;
+}
+
 interface Store {
 	userInfo: PrivateUser | undefined;
 	userSettings: UserSettings | undefined;
 	notifications: Notification[];
 	activeSort: ActiveSort;
 	activeFilters: Filters;
+	// Remembered status filter and sort per watched-list view mode (all/tv/movie/book),
+	// so switching between shows and movies keeps each mode's own filters & sort.
+	filterModes: Record<string, string[]>;
+	sortModes: Record<string, ActiveSort>;
 	sortAndFiltersForQueryParams: object;
 	appTheme: Theme;
 	importedList:
@@ -55,6 +79,13 @@ const _store: Store = $state({
 	notifications: [],
 	activeSort: defaultSort,
 	activeFilters: { type: [], status: [], meta: {} },
+	filterModes: { all: [], tv: [], movie: [], book: [] },
+	sortModes: {
+		all: defaultSort,
+		tv: defaultSort,
+		movie: defaultSort,
+		book: defaultSort,
+	},
 	appTheme: "system",
 	sortAndFiltersForQueryParams: {},
 	importedList: undefined,
@@ -125,6 +156,12 @@ export const store = {
 	set activeSort(v) {
 		_store.activeSort = v;
 		localStorage.setItem("activeFilter", JSON.stringify(v));
+		// Remember this mode's sort so switching modes restores it.
+		const mode = modeOf(_store.activeFilters?.type);
+		if (mode) {
+			_store.sortModes[mode] = v;
+			localStorage.setItem("sortModes", JSON.stringify(_store.sortModes));
+		}
 		console.debug("Store: Saved activeSort:", v);
 		updateSortAndFiltersForQueryParams();
 	},
@@ -142,8 +179,20 @@ export const store = {
 	set activeFilters(v) {
 		_store.activeFilters = v;
 		localStorage.setItem("activeFilterReal", JSON.stringify(v));
+		// Remember this mode's status filter so switching modes restores it.
+		const mode = modeOf(v?.type);
+		if (mode) {
+			_store.filterModes[mode] = v?.status ?? [];
+			localStorage.setItem("filterModes", JSON.stringify(_store.filterModes));
+		}
 		console.debug("Store: Saved activeFilters:", v);
 		updateSortAndFiltersForQueryParams();
+	},
+	get filterModes() {
+		return _store.filterModes;
+	},
+	get sortModes() {
+		return _store.sortModes;
 	},
 	/**
 	 * Return our `activeSort` and `activeFilters` in an object
@@ -253,6 +302,19 @@ export const clearActiveFilters = () => {
 	store.activeFilters = { type: [], status: [], meta: {} };
 };
 
+/**
+ * Switch the watched-list view mode (all/tv/movie/book), restoring the status
+ * filter and sort last used in that mode.
+ */
+export const setWatchedListMode = (mode: WatchedListMode) => {
+	store.activeFilters = {
+		...store.activeFilters,
+		type: typeForMode(mode),
+		status: store.filterModes[mode] ?? [],
+	};
+	store.activeSort = store.sortModes[mode] ?? defaultSort;
+};
+
 if (browser) {
 	rehydrateStore();
 }
@@ -268,6 +330,7 @@ function rehydrateStore() {
 
 	rehydrateStoreActiveSort();
 	rehydrateStoreActiveFilters();
+	rehydrateStoreModes();
 	// After restoring activeSort and activeFilter, set
 	// an initial value for our related query param state.
 	updateSortAndFiltersForQueryParams();
@@ -294,6 +357,36 @@ function rehydrateStoreActiveSort() {
 			text: "Failed to restore ActiveSort!",
 			time: 10000,
 		});
+	}
+}
+
+/**
+ * Restore the status filter and sort remembered for each view mode.
+ */
+function rehydrateStoreModes() {
+	try {
+		const fm = localStorage.getItem("filterModes");
+		if (fm) {
+			_store.filterModes = {
+				all: [],
+				tv: [],
+				movie: [],
+				book: [],
+				...JSON.parse(fm),
+			};
+		}
+		const sm = localStorage.getItem("sortModes");
+		if (sm) {
+			_store.sortModes = {
+				all: defaultSort,
+				tv: defaultSort,
+				movie: defaultSort,
+				book: defaultSort,
+				...JSON.parse(sm),
+			};
+		}
+	} catch (err) {
+		console.error("rehydrateStoreModes: Failed!", err);
 	}
 }
 
