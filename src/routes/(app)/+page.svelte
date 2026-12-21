@@ -96,7 +96,9 @@
 	hiddenResults={dataLoader.state.hiddenResults}
 ></RefinePageTitle>
 
-<UpNext />
+<div class="up-next">
+	<UpNext />
+</div>
 
 <PosterList>
 	{#if dataLoader.state.data?.length > 0}
@@ -152,6 +154,11 @@
 {/if} -->
 
 <style lang="scss">
+	// Breathing room between the page title and the Up Next row.
+	.up-next {
+		margin-top: 20px;
+	}
+
 	.empty-list {
 		display: flex;
 		flex-flow: column;

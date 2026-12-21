@@ -20,7 +20,7 @@ type ContentProvider interface {
 	GetOrCacheContent(contentType entity.ContentType, tmdbId int) (entity.Content, error)
 	// SeasonDetails returns a season's episodes (with air dates) from TMDB (cached).
 	// Used by the "Up Next" feature to find the next unwatched episode.
-	SeasonDetails(tvId string, seasonNumber string) (tmdb.TMDBSeasonDetails, error)
+	SeasonDetails(tvId string, seasonNumber string) (tmdb.SeasonDetails, error)
 }
 
 type GameProvider interface {

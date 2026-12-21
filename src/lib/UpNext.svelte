@@ -1,9 +1,11 @@
 <script lang="ts">
-	import axios from "axios";
 	import { goto } from "$app/navigation";
+	import { resolve } from "$app/paths";
 	import { notify } from "@/lib/util/notify";
 	import HorizontalList from "@/lib/HorizontalList.svelte";
 	import Icon from "@/lib/Icon.svelte";
+	import Spinner from "@/lib/Spinner.svelte";
+	import { req } from "@/lib/util/api";
 	import { store } from "@/store.svelte";
 
 	interface UpNextItem {
@@ -30,10 +32,10 @@
 				sort?: string;
 				sortDir?: string;
 			};
-			const r = await axios.get<UpNextItem[]>("/watched/upnext", {
+			const r = await req.get<UpNextItem[]>("/watched/upnext", {
 				params: { sort: qp?.sort, sortDir: qp?.sortDir },
 			});
-			items = r.data ?? [];
+			items = r ?? [];
 		} catch (err) {
 			console.error("UpNext: load failed", err);
 		} finally {
@@ -48,7 +50,7 @@
 			type: "loading",
 		});
 		try {
-			await axios.post("/watched/episode", {
+			await req.post("/watched/episode", {
 				watchedId: item.watchedId,
 				seasonNumber: item.seasonNumber,
 				episodeNumber: item.episodeNumber,
@@ -68,7 +70,7 @@
 		busyId = item.watchedId;
 		const nid = notify({ text: `Dropping ${item.showTitle}`, type: "loading" });
 		try {
-			await axios.put(`/watched/${item.watchedId}`, { status: "DROPPED" });
+			await req.put(`/watched/${item.watchedId}`, { status: "DROPPED" });
 			notify({ id: nid, text: "Dropped", type: "success" });
 			await load(); // the show leaves the Up Next row (no longer "Watching")
 		} catch (err) {
@@ -92,13 +94,18 @@
 	});
 </script>
 
-{#if !loading && items.length > 0}
+{#if loading}
+	<div class="up-next-loading">
+		<h3 class="norm">Up Next</h3>
+		<Spinner />
+	</div>
+{:else if items.length > 0}
 	<HorizontalList title="Up Next">
 		{#each items as item (item.watchedId)}
 			<li class="up-next-card">
 				<button
 					class="thumb"
-					onclick={() => goto(`/tv/${item.tmdbId}`)}
+					onclick={() => goto(resolve(`/tv/${item.tmdbId}`))}
 					title={item.showTitle}
 				>
 					{#if img(item)}
@@ -117,7 +124,9 @@
 					{#if item.airDate}
 						{@const future = new Date(item.airDate) > new Date()}
 						<span class="air" class:future title="TV broadcast date">
-							{future ? "📺 Airs " : ""}{new Date(item.airDate).toLocaleDateString()}
+							{future ? "📺 Airs " : ""}{new Date(
+								item.airDate,
+							).toLocaleDateString()}
 						</span>
 					{/if}
 				</div>
@@ -144,6 +153,18 @@
 {/if}
 
 <style lang="scss">
+	.up-next-loading {
+		display: flex;
+		flex-flow: row;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 20px;
+
+		h3 {
+			font-weight: 700;
+		}
+	}
+
 	.up-next-card {
 		display: flex;
 		flex-flow: column;
