@@ -1,8 +1,28 @@
 <script lang="ts">
 	import Chip from "@/lib/generic/Chip.svelte";
 	import Icon from "@/lib/Icon.svelte";
-	import { store } from "@/store.svelte";
+	import { defaultSort, store } from "@/store.svelte";
 	import { sortToReadable } from "./refiners";
+
+	interface Props {
+		/**
+		 * Only what departs from the defaults, for the home page, whose
+		 * type segments already say the type: no type chips, and no sort chip
+		 * for the default sort.
+		 */
+		compact?: boolean;
+	}
+
+	let { compact = false }: Props = $props();
+
+	const showSort = $derived(
+		!!store.activeSort?.[0] &&
+			!(
+				compact &&
+				store.activeSort[0] === defaultSort[0] &&
+				store.activeSort[1] === defaultSort[1]
+			),
+	);
 
 	function triStateColor(b: boolean) {
 		if (b) {
@@ -13,7 +33,7 @@
 </script>
 
 <div class="list">
-	{#if store.activeSort && store.activeSort[0]}
+	{#if showSort && store.activeSort[0]}
 		<Chip body={sortToReadable(store.activeSort[0])}>
 			{#snippet icon()}
 				<Icon
@@ -34,7 +54,7 @@
 	{/snippet}
 
 	{#if store.activeFilters.type}
-		{#each store.activeFilters.type as t (t)}
+		{#each compact ? [] : store.activeFilters.type as t (t)}
 			<Chip body={t === "tv" ? "show" : t} bg="success" icon={filterIcon} />
 		{/each}
 		{#each store.activeFilters.status as s (s)}
