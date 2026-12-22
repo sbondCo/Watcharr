@@ -718,6 +718,7 @@ export interface ServerConfig {
 	SIGNUP_ENABLED: boolean;
 	TMDB_KEY?: string;
 	TMDB_READ_ACCESS_TOKEN?: string;
+	TMDB_LANG?: string;
 	PLEX_HOST?: string;
 	PLEX_MACHINE_ID?: string;
 	SONARR?: SonarrSettings[];

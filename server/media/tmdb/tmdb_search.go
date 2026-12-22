@@ -73,6 +73,12 @@ func (t *TMDB) SearchMulti(
 		slog.Error("SearchMulti: Request failed!", "error", err)
 		return SearchMultiResponse{}, errors.New("request failed")
 	}
+	// English fallback for untranslated overviews.
+	overviews := make([]*SearchResult, len(resp.Results))
+	for i := range resp.Results {
+		overviews[i] = &resp.Results[i].SearchResult
+	}
+	t.fillMissingOverviews("/search/multi", o.AsParamsMap(), overviews)
 	ContentStore.Set(cacheKey, resp, time.Hour*24)
 	return *resp, nil
 }
@@ -120,6 +126,12 @@ func (t *TMDB) SearchMovies(
 		slog.Error("SearchMovies: Request failed!", "error", err)
 		return SearchMoviesResponse{}, errors.New("request failed")
 	}
+	// English fallback for untranslated overviews.
+	overviews := make([]*SearchResult, len(resp.Results))
+	for i := range resp.Results {
+		overviews[i] = &resp.Results[i].SearchResult
+	}
+	t.fillMissingOverviews("/search/movie", o.AsParamsMap(), overviews)
 	for i := range resp.Results {
 		resp.Results[i].MediaType = "movie"
 	}
@@ -170,6 +182,12 @@ func (t *TMDB) SearchShows(
 		slog.Error("SearchShows: Request failed!", "error", err)
 		return SearchShowsResponse{}, errors.New("request failed")
 	}
+	// English fallback for untranslated overviews.
+	overviews := make([]*SearchResult, len(resp.Results))
+	for i := range resp.Results {
+		overviews[i] = &resp.Results[i].SearchResult
+	}
+	t.fillMissingOverviews("/search/tv", o.AsParamsMap(), overviews)
 	for i := range resp.Results {
 		resp.Results[i].MediaType = "tv"
 	}

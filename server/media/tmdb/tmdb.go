@@ -23,13 +23,15 @@ type ContentProvider interface {
 type TMDB struct {
 	Key             string
 	ReadAccessToken string
+	Lang            string
 	contentProvider ContentProvider
 }
 
-func NewTMDB(key string, readAccessToken string) *TMDB {
+func NewTMDB(key string, readAccessToken string, lang string) *TMDB {
 	return &TMDB{
 		Key:             key,
 		ReadAccessToken: readAccessToken,
+		Lang:            lang,
 	}
 }
 
@@ -42,6 +44,15 @@ func (t *TMDB) GetKey() string {
 		return t.Key //Config.TMDB_KEY
 	}
 	return "d047fa61d926371f277e7a83c9c4ff2c"
+}
+
+// GetLang returns the configured TMDB metadata language (ISO 639-1, optionally
+// with a region, e.g. "fr-FR"), falling back to English when unset.
+func (t *TMDB) GetLang() string {
+	if t.Lang != "" {
+		return t.Lang
+	}
+	return "en-US"
 }
 
 func (t *TMDB) apiRequest(ep string, p map[string]string) ([]byte, error) {
@@ -59,7 +70,11 @@ func (t *TMDB) apiRequest(ep string, p map[string]string) ([]byte, error) {
 	if t.ReadAccessToken == "" {
 		params.Add("api_key", t.GetKey())
 	}
-	params.Add("language", "en-US")
+	// Use the configured language unless the caller overrides it per-request
+	// (e.g. the English fallback fetch passes its own "language").
+	if _, ok := p["language"]; !ok {
+		params.Add("language", t.GetLang())
+	}
 	for k, v := range p {
 		params.Add(k, v)
 	}
