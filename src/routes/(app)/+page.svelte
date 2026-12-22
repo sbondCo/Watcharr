@@ -6,6 +6,7 @@
 	import Poster from "@/lib/poster/Poster.svelte";
 	import PosterList from "@/lib/poster/PosterList.svelte";
 	import Spinner from "@/lib/Spinner.svelte";
+	import UpNext from "@/lib/UpNext.svelte";
 	import { req } from "@/lib/util/api";
 	import infScroll from "@/lib/util/infScroll";
 	import paginatedLoader from "@/lib/util/paginatedLoader.svelte";
@@ -95,6 +96,10 @@
 	hiddenResults={dataLoader.state.hiddenResults}
 ></RefinePageTitle>
 
+<div class="up-next">
+	<UpNext />
+</div>
+
 <PosterList>
 	{#if dataLoader.state.data?.length > 0}
 		{#each dataLoader.state.data as w, i (`${i}-${w.type}`)}
@@ -149,6 +154,11 @@
 {/if} -->
 
 <style lang="scss">
+	// Breathing room between the page title and the Up Next row.
+	.up-next {
+		margin-top: 20px;
+	}
+
 	.empty-list {
 		display: flex;
 		flex-flow: column;
