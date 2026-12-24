@@ -35,6 +35,7 @@ When the word `watched` is used, assume it can be `played` for games too.
 - Discovery page
 - Following other users
 - Simple user stats (movies watched, time spent watching, etc)
+- Wrapped (personal annual movie and TV highlights, activity calendar and PNG exports)
 - User Settings
   - Dark & Light themes
   - Privacy
