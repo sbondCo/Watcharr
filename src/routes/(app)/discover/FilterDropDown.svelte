@@ -1,6 +1,7 @@
 <script lang="ts">
 	import tooltip from "@/lib/actions/tooltip";
 	import DropDown from "@/lib/DropDown.svelte";
+	import { getDiscoverFiltersForType } from "./filters";
 	import {
 		DiscoverFilter,
 		SearchType,
@@ -43,29 +44,9 @@
 		// },
 	};
 
-	let options = $derived.by(() => {
-		let o: DropDownItem[] = [dropDownOptions.trending];
-		switch (discoverType) {
-			case SearchType.movie:
-				o.push(
-					dropDownOptions.popular,
-					dropDownOptions.upcoming,
-					dropDownOptions.intheatres,
-				);
-				break;
-			case SearchType.show:
-				o.push(dropDownOptions.popular, dropDownOptions.upcoming);
-				break;
-			case SearchType.person:
-				o.push(dropDownOptions.popular);
-				break;
-			case SearchType.game:
-				o.push(dropDownOptions.upcoming);
-				break;
-		}
-		// o.push(dropDownOptions.advanced);
-		return o;
-	});
+	let options = $derived(
+		getDiscoverFiltersForType(discoverType).map((f) => dropDownOptions[f]),
+	);
 	let onMultiDiscover = $derived(discoverType === SearchType.multi);
 </script>
 
