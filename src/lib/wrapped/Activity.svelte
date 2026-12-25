@@ -94,12 +94,6 @@
 	</div>
 {/if}
 <YearGrid summary={s} {year} {locale} {tr} {openDay} />
-<p>
-	{tr(
-		"Viewing entries · Select a month or day to explore.",
-		"Registros de visionado · Elige un mes o un día para explorarlo.",
-	)}
-</p>
 <div class="facts">
 	<div>
 		<strong>{s.streak}</strong>{tr("Days in a row", "Días seguidos")} · {tr(
@@ -178,11 +172,6 @@
 	.bars .peak span {
 		background: var(--pop);
 		outline: 1px solid var(--glow);
-	}
-	p {
-		font-size: 13px;
-		color: var(--text-color-accent);
-		margin: 12px 0 22px;
 	}
 	.facts > div {
 		flex: 1;

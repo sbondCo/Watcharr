@@ -47,81 +47,130 @@
 			};
 		});
 	});
-	let grid: HTMLDivElement;
 	let focusDay = $state("");
 	function move(e: KeyboardEvent) {
 		const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
 		if (!keys.includes(e.key)) return;
 		e.preventDefault();
+		const current = e.currentTarget as HTMLButtonElement;
 		const items = [
-			...grid.querySelectorAll<HTMLButtonElement>("button:enabled"),
+			...current.parentElement!.querySelectorAll<HTMLButtonElement>(
+				"button:enabled",
+			),
 		];
 		const direction = keys.indexOf(e.key) % 2 ? 1 : -1;
-		items[
-			items.indexOf(e.currentTarget as HTMLButtonElement) + direction
-		]?.focus();
+		items[items.indexOf(current) + direction]?.focus();
 	}
 </script>
 
 {#if openDay}
-	<div class="legend">
-		<b>{s.days.size} {tr("active days", "días activos")}</b>
-		<span
-			>{tr("Entries", "Registros")}{#each [0, 1, 2, 3, 4] as n (n)}<i data-n={n}
-				></i>{n}{n === 4 ? "+" : ""}{/each}</span
-		>
+	<div class="scroll">
+		<div class="year">
+			<div class="labels">
+				{#each months as m, i (i)}
+					<small>{m.name}</small>
+				{/each}
+			</div>
+			<div class="weeks">
+				{#each months as m, i (i)}
+					{#each m.days as day, index (day.key)}
+						<button
+							class="plain"
+							style:grid-row={!i && !index ? m.start : undefined}
+							data-n={Math.min(4, day.count)}
+							disabled={!day.count}
+							title={day.label}
+							aria-label={day.label}
+							tabindex={(focusDay || s.first.day) === day.key ? 0 : -1}
+							onkeydown={move}
+							onfocus={() => (focusDay = day.key)}
+							onclick={() => openDay?.(day.key)}
+						></button>
+					{/each}
+				{/each}
+			</div>
+		</div>
 	</div>
-{/if}
-<div class="year" class:mini={!openDay} bind:this={grid}>
-	{#each months as m, i (i)}
-		<div class="month" style:--delay={i * 55 + "ms"}>
-			<small>{m.name}</small>
-			{#each m.days as day, index (day.key)}
-				{#if openDay}
-					<button
-						class="plain"
-						style:grid-column={index ? undefined : m.start}
-						data-n={Math.min(4, day.count)}
-						disabled={!day.count}
-						title={day.label}
-						aria-label={day.label}
-						tabindex={(focusDay || s.first.day) === day.key ? 0 : -1}
-						onkeydown={move}
-						onfocus={() => (focusDay = day.key)}
-						onclick={() => openDay?.(day.key)}
-					></button>
-				{:else}
+	<div class="legend">
+		<div>
+			<b>{s.days.size} {tr("active days", "días activos")}</b> ·
+			{tr(
+				"Select a colored day to see what you watched.",
+				"Elige un día de color para ver qué viste.",
+			)}
+		</div>
+		<span>
+			{tr("Entries", "Registros")} 0
+			{#each [0, 1, 2, 3, 4] as n (n)}<i data-n={n}></i>{/each}
+			4+
+		</span>
+	</div>
+{:else}
+	<div class="mini">
+		{#each months as m, i (i)}
+			<div class="month" style:--delay={i * 55 + "ms"}>
+				<small>{m.name}</small>
+				{#each m.days as day, index (day.key)}
 					<i
 						style:grid-column={index ? undefined : m.start}
 						data-n={Math.min(4, day.count)}
 					></i>
-				{/if}
-			{/each}
-		</div>
-	{/each}
-</div>
+				{/each}
+			</div>
+		{/each}
+	</div>
+{/if}
 
 <style>
+	.scroll {
+		margin-top: 24px;
+		overflow-x: auto;
+		padding: 6px;
+		margin-inline: -6px;
+	}
+	.year {
+		min-width: min-content;
+		--day-size: 12px;
+	}
+	@media (pointer: coarse) {
+		.year {
+			--day-size: 20px;
+		}
+	}
+	.labels {
+		display: grid;
+		grid-template-columns: repeat(12, 1fr);
+		text-transform: capitalize;
+		margin-bottom: 10px;
+	}
+	.labels small {
+		font-size: 13px;
+	}
+	.weeks {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(var(--day-size), 1fr);
+		grid-template-rows: repeat(7, auto);
+		gap: 4px;
+	}
 	.legend,
 	.legend span {
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		flex-wrap: wrap;
 		font-size: 13px;
 	}
 	.legend {
-		margin: 28px 0 12px;
+		margin: 10px 0 22px;
+		color: var(--text-color-accent);
+		flex-wrap: wrap;
 		justify-content: space-between;
+	}
+	.legend b {
+		color: var(--text-color);
 	}
 	.legend i {
 		width: 12px;
-		margin-left: 4px;
-	}
-	.year {
-		display: grid;
-		grid-template-columns: repeat(12, minmax(0, 1fr));
-		gap: 12px;
 	}
 	.month {
 		display: grid;
@@ -129,13 +178,12 @@
 		align-content: start;
 		gap: 2px;
 	}
-	small {
+	.mini small {
 		grid-column: 1/-1;
 		text-transform: uppercase;
 		letter-spacing: 1px;
 		font-weight: bold;
-		font-size: 11px;
-		margin-bottom: 5px;
+		font-size: 9px;
 	}
 	[data-n] {
 		display: block;
@@ -167,26 +215,12 @@
 		transform: scale(1.35);
 		z-index: 1;
 	}
-	@media (max-width: 1020px) {
-		.year {
-			grid-template-columns: repeat(6, 1fr);
-		}
-	}
-	@media (max-width: 600px) {
-		.year {
-			grid-template-columns: repeat(3, 1fr);
-			gap: 10px 15px;
-		}
-	}
-	.year.mini {
+	.mini {
+		display: grid;
 		grid-template-columns: repeat(4, 1fr);
 		gap: 8px;
 		width: min(100%, 37dvh);
 		margin: auto;
-	}
-	.mini small {
-		font-size: 9px;
-		margin: 0;
 	}
 	.mini [data-n="0"] {
 		background: #ffffff1a;

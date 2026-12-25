@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { history, summarize } from "../src/lib/wrapped/summary.ts";
+import { history, summarize, topFive } from "../src/lib/wrapped/summary.ts";
 import {
 	genreComment,
 	genreKey,
@@ -181,6 +181,45 @@ test("no invented ratings or differences when TMDB scores are missing", () => {
 	assert.equal(c.you, undefined);
 	assert.equal(c.tmdb, undefined);
 	assert.equal(summarize([]).comparison.rows.length, 0);
+});
+
+test("top five keeps shared ranks and skips unrated or unmeasured titles", () => {
+	const rows = [9, 9, 9, 8, 8, 7, 0].map((rating, i) => ({
+		...movie,
+		id: i + 1,
+		rating,
+	}));
+	const s = summarize(
+		history([
+			...rows,
+			{ ...tv, id: 8, activity: [episode("2026-03-01T10:00:00")] },
+			{
+				...tv,
+				id: 9,
+				activity: [
+					episode("2026-03-01T10:00:00"),
+					episode("2026-03-01T11:00:00", 2),
+				],
+			},
+		]).get(2026),
+		{ 9: { runtime: 60 } },
+	);
+	assert.deepEqual(
+		topFive(s, "rating").map((r) => r.rank),
+		[1, 1, 1, 4, 4],
+	);
+	assert.deepEqual(
+		topFive(s, "episodes").map((r) => r.title.id),
+		[9, 8],
+	);
+	assert.deepEqual(
+		topFive(s, "minutes").map((r) => r.rank),
+		[1, 2, 2, 2, 2],
+	);
+	const unrated = summarize(history([tv]).get(2026));
+	for (const metric of ["rating", "episodes", "minutes"]) {
+		assert.deepEqual(topFive(unrated, metric), []);
+	}
 });
 
 test("genre totals include rewatches in time but not title counts", () => {

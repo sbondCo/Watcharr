@@ -8,6 +8,7 @@
 	import Genres from "./Genres.svelte";
 	import Story from "./Story.svelte";
 	import Ratings from "./Ratings.svelte";
+	import Rankings from "./Rankings.svelte";
 	import Export from "./Export.svelte";
 	import { loadDetails } from "./metadata";
 	import { highlights } from "./highlights";
@@ -184,6 +185,11 @@
 			>
 		{/if}
 	</section>
+	{#if s.rated.length || s.episodes || s.minutes}
+		<section class="block">
+			<Rankings summary={s} {tr} {locale} />
+		</section>
+	{/if}
 	<section class="block">
 		<Activity
 			summary={s}
@@ -232,7 +238,7 @@
 		</div>
 	</section>
 	{#if s.rated.length}
-		<section class="block">
+		<section class="block" id="ratings">
 			<Ratings comparison={s.comparison} {locale} {tr} />
 		</section>
 	{/if}
@@ -324,14 +330,16 @@
 			{#each s.days.get(day) || [] as play, i (i)}
 				<div class="entry">
 					<div><Cover title={play.title} /></div>
-					<b>{play.title}</b><span
-						>{#if play.episode}{locale === "es" ? "T" : "S"}{play.episode
-								.season} E{play.episode.episode} ·
-						{/if}{play.date.toLocaleTimeString(locale, {
+					<b>{play.title.title}</b>
+					<span>
+						{#if play.episode}
+							{tr("S", "T")}{play.episode.season} E{play.episode.episode} ·
+						{/if}
+						{play.date.toLocaleTimeString(locale, {
 							hour: "2-digit",
 							minute: "2-digit",
-						})}</span
-					>
+						})}
+					</span>
 				</div>
 			{/each}
 		{/if}
@@ -508,6 +516,9 @@
 	details {
 		margin-top: 38px;
 	}
+	#ratings {
+		scroll-margin-top: 100px;
+	}
 	.highlights {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(315px, 100%), 1fr));
@@ -590,9 +601,11 @@
 	}
 	.entry b {
 		flex: 1;
+		overflow-wrap: anywhere;
 	}
 	.entry span {
 		font-size: 12px;
+		white-space: nowrap;
 	}
 	.story {
 		margin: -22px;

@@ -303,6 +303,21 @@ export function summarize(plays: Play[], metadata: Metadata = {}) {
 	};
 }
 export type Summary = ReturnType<typeof summarize>;
+export type RankingMetric = "rating" | "episodes" | "minutes";
+
+export function topFive(s: Summary, metric: RankingMetric) {
+	const titles = {
+		rating: s.rated,
+		episodes: s.byEpisode,
+		minutes: s.byTime,
+	}[metric];
+	let rank = 0;
+	return titles.slice(0, 5).map((title, i) => {
+		if (!i || title[metric] !== titles[i - 1][metric]) rank = i + 1;
+		return { title, rank };
+	});
+}
+
 export function duration(minutes: number) {
 	return (
 		[
