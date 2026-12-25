@@ -150,6 +150,8 @@
 			{/await}
 		</Stats>
 
+		<div><a class="btn" href={resolve("/wrapped")}>My Watcharr Wrapped</a></div>
+
 		<div style="margin-top: 10px;">
 			<!-- Temporary link to settings, since we just moved them to
 			 another page, can remove this later. -->
